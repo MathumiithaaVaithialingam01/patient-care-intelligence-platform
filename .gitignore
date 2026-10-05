@@ -4,4 +4,5 @@ __pycache__/
 *.pem
 data/
 *.csv
+!seeds/*.csv
 .DS_Store

@@ -1,0 +1,203 @@
+code,description,category,is_clinical,is_chronic,rows_in_data
+160903007,Full-time employment (finding),social_context,N,N,13805
+73595000,Stress (finding),mental_health,N,N,5137
+160904001,Part-time employment (finding),social_context,N,N,2426
+422650009,Social isolation (finding),social_context,N,N,1243
+444814009,Viral sinusitis (disorder),respiratory_ent,Y,N,1233
+423315002,Limited social contact (finding),social_context,N,N,1200
+741062008,Not in labor force (finding),social_context,N,N,1077
+706893006,Victim of intimate partner abuse (finding),social_context,N,N,819
+195662009,Acute viral pharyngitis (disorder),respiratory_ent,Y,N,678
+10509002,Acute bronchitis (disorder),respiratory_ent,Y,N,571
+424393004,Reports of violence in the environment (finding),social_context,N,N,565
+72892002,Normal pregnancy,pregnancy_reproductive,Y,N,527
+224299000,Received higher education (finding),social_context,N,N,523
+162864005,Body mass index 30+ - obesity (finding),endocrine_metabolic,Y,Y,463
+160968000,Risk activity involvement (finding),behavioral_risk,N,N,392
+15777000,Prediabetes,endocrine_metabolic,Y,Y,341
+271737000,Anemia (disorder),blood,Y,Y,324
+59621000,Hypertension,cardiovascular,Y,Y,292
+5251000175109,Received certificate of high school equivalency (finding),social_context,N,N,265
+40055000,Chronic sinusitis (disorder),respiratory_ent,Y,Y,219
+65363002,Otitis media,respiratory_ent,Y,N,217
+266948004,Has a criminal record (finding),social_context,N,N,206
+19169002,Miscarriage in first trimester,pregnancy_reproductive,Y,N,204
+278860009,Chronic low back pain (finding),musculoskeletal,Y,Y,195
+10939881000119104,Unhealthy alcohol drinking behavior (finding),behavioral_risk,N,N,170
+43878008,Streptococcal sore throat (disorder),infection,Y,N,162
+105531004,Housing unsatisfactory (finding),social_context,N,N,154
+55822004,Hyperlipidemia,endocrine_metabolic,Y,Y,138
+224295006,Only received primary school education (finding),social_context,N,N,123
+1121000119107,Chronic neck pain (finding),musculoskeletal,Y,Y,123
+80583007,Severe anxiety (panic) (finding,mental_health,Y,N,120
+44465007,Sprain of ankle,injury,Y,N,116
+266934004,Transport problems (finding),social_context,N,N,107
+713458007,Lack of access to transportation (finding),social_context,N,N,104
+840544004,Suspected COVID-19,infection,Y,N,96
+840539006,COVID-19,infection,Y,N,92
+386661006,Fever (finding),symptom,Y,N,86
+68496003,Polyp of colon,digestive,Y,N,85
+361055000,Misuses drugs (finding),behavioral_risk,N,N,78
+73438004,Unemployed (finding),social_context,N,N,75
+75498004,Acute bacterial sinusitis (disorder),respiratory_ent,Y,N,74
+44054006,Diabetes,endocrine_metabolic,Y,Y,73
+302870006,Hypertriglyceridemia (disorder),endocrine_metabolic,Y,Y,71
+237602007,Metabolic syndrome X (disorder),endocrine_metabolic,Y,Y,68
+53741008,Coronary Heart Disease,cardiovascular,Y,Y,65
+49727002,Cough (finding),symptom,Y,N,62
+428251008,History of appendectomy,digestive,Y,N,60
+74400008,Appendicitis,digestive,Y,N,60
+224355006,Served in armed forces (finding),social_context,N,N,59
+64859006,Osteoporosis (disorder),musculoskeletal,Y,Y,58
+239873007,Osteoarthritis of knee,musculoskeletal,Y,Y,55
+36971009,Sinusitis (disorder),respiratory_ent,Y,N,54
+62106007,Concussion with no loss of consciousness,injury,Y,N,53
+446654005,Refugee (person),social_context,N,N,51
+230690007,Stroke,cardiovascular,Y,Y,49
+128613002,Seizure disorder,neurological,Y,Y,47
+703151001,History of single seizure (situation),neurological,Y,N,47
+263102004,Fracture subluxation of wrist,injury,Y,N,46
+39848009,Whiplash injury to neck,injury,Y,N,46
+124171000119105,Chronic intractable migraine without aura,neurological,Y,Y,45
+82423001,Chronic pain,musculoskeletal,Y,Y,44
+49436004,Atrial Fibrillation,cardiovascular,Y,Y,44
+70704007,Sprain of wrist,injury,Y,N,43
+36955009,Loss of taste (finding),symptom,Y,N,42
+283385000,Laceration of thigh,injury,Y,N,41
+80394007,Hyperglycemia (disorder),endocrine_metabolic,Y,N,41
+156073000,Fetus with unknown complication,pregnancy_reproductive,Y,N,41
+65966004,Fracture of forearm,injury,Y,N,40
+16114001,Fracture of ankle,injury,Y,N,40
+196416002,Impacted molars,dental,Y,N,40
+88805009,Chronic congestive heart failure (disorder),cardiovascular,Y,Y,40
+91302008,Sepsis (disorder),infection,Y,N,40
+55680006,Drug overdose,injury,Y,N,39
+429007001,History of cardiac arrest (situation),cardiovascular,Y,N,39
+284551006,Laceration of foot,injury,Y,N,39
+410429000,Cardiac Arrest,cardiovascular,Y,N,39
+26929004,Alzheimer's disease (disorder),neurological,Y,Y,37
+301011002,Escherichia coli urinary tract infection,kidney_urinary,Y,N,36
+248595008,Sputum finding (finding),symptom,Y,N,35
+84229001,Fatigue (finding),symptom,Y,N,35
+58150001,Fracture of clavicle,injury,Y,N,35
+370247008,Facial laceration,injury,Y,N,34
+283371005,Laceration of forearm,injury,Y,N,32
+127013003,Diabetic renal disease (disorder),endocrine_metabolic,Y,Y,31
+431855005,Chronic kidney disease stage 1 (disorder),kidney_urinary,Y,Y,30
+126906006,Neoplasm of prostate,cancer,Y,Y,29
+84757009,Epilepsy,neurological,Y,Y,28
+92691004,Carcinoma in situ of prostate (disorder),cancer,Y,Y,28
+201834006,Localized  primary osteoarthritis of the hand,musculoskeletal,Y,Y,28
+203082005,Fibromyalgia (disorder),musculoskeletal,Y,Y,26
+284549007,Laceration of hand,injury,Y,N,26
+24079001,Atopic dermatitis,skin_allergy,Y,Y,25
+192127007,Child attention deficit disorder,mental_health,Y,Y,25
+368581000119106,Neuropathy due to type 2 diabetes mellitus (disorder),endocrine_metabolic,Y,Y,24
+79586000,Tubal pregnancy,pregnancy_reproductive,Y,N,24
+233604007,Pneumonia (disorder),respiratory_ent,Y,N,23
+38822007,Cystitis,kidney_urinary,Y,N,23
+713197008,Recurrent rectal polyp,digestive,Y,N,23
+403191005,Second degree burn,injury,Y,N,22
+398254007,Preeclampsia,pregnancy_reproductive,Y,N,22
+198992004,Antepartum eclampsia,pregnancy_reproductive,Y,N,21
+422034002,Diabetic retinopathy associated with type II diabetes mellitus (disorder),endocrine_metabolic,Y,Y,21
+403190006,First degree burn,injury,Y,N,21
+62564004,Concussion with loss of consciousness,injury,Y,N,21
+389087006,Hypoxemia (disorder),respiratory_ent,Y,N,20
+443165006,Pathological fracture due to osteoporosis (disorder),injury,Y,N,20
+399211009,History of myocardial infarction (situation),cardiovascular,Y,N,20
+22298006,Myocardial Infarction,cardiovascular,Y,N,20
+271825005,Respiratory distress (finding),symptom,Y,N,20
+233678006,Childhood asthma,respiratory_ent,Y,Y,20
+239872002,Osteoarthritis of hip,musculoskeletal,Y,Y,19
+25064002,Headache (finding),symptom,Y,N,19
+446096008,Perennial allergic rhinitis,respiratory_ent,Y,Y,19
+267036007,Dyspnea (finding),symptom,Y,N,17
+254837009,Malignant neoplasm of breast (disorder),cancer,Y,Y,17
+56018004,Wheezing (finding),symptom,Y,N,17
+32911000,Homeless (finding),social_context,N,N,17
+35999006,Blighted ovum,pregnancy_reproductive,Y,N,17
+87433001,Pulmonary emphysema (disorder),respiratory_ent,Y,Y,16
+232353008,Perennial allergic rhinitis with seasonal variation,respiratory_ent,Y,Y,16
+307731004,Injury of tendon of the rotator cuff of shoulder,injury,Y,N,15
+449868002,Smokes tobacco daily,behavioral_risk,N,N,14
+408512008,Body mass index 40+ - severely obese (finding),endocrine_metabolic,Y,Y,14
+43724002,Chill (finding),symptom,Y,N,13
+254637007,Non-small cell lung cancer (disorder),cancer,Y,Y,13
+162573006,Suspected lung cancer (situation),cancer,Y,N,13
+1551000119108,Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder),endocrine_metabolic,Y,Y,13
+267102003,Sore throat symptom (finding),symptom,Y,N,13
+47693006,Rupture of appendix,digestive,Y,N,13
+33737001,Fracture of rib,injury,Y,N,12
+424132000,Non-small cell carcinoma of lung  TNM stage 1 (disorder),cancer,Y,Y,12
+185086009,Chronic obstructive bronchitis (disorder),respiratory_ent,Y,Y,12
+68962001,Muscle pain (finding),symptom,Y,N,11
+5602001,Opioid abuse (disorder),mental_health,Y,Y,11
+359817006,Closed fracture of hip,injury,Y,N,11
+367498001,Seasonal allergic rhinitis,respiratory_ent,Y,Y,11
+57676002,Joint pain (finding),symptom,Y,N,11
+427419006,Transformed migraine (disorder),neurological,Y,Y,10
+363406005,Malignant tumor of colon,cancer,Y,Y,10
+230265002,Familial Alzheimer's disease of early onset (disorder),neurological,Y,Y,9
+241929008,Acute allergic reaction,skin_allergy,Y,N,8
+95417003,Primary fibromyalgia syndrome,musculoskeletal,Y,Y,8
+90560007,Gout,musculoskeletal,Y,Y,8
+40275004,Contact dermatitis,skin_allergy,Y,N,8
+7200002,Alcoholism,mental_health,Y,Y,7
+30832001,Rupture of patellar tendon,injury,Y,N,7
+110030002,Concussion injury of brain,injury,Y,N,7
+444448004,Injury of medial collateral ligament of knee,injury,Y,N,6
+6072007,Bleeding from anus,digestive,Y,N,6
+76571007,Septic shock (disorder),infection,Y,N,6
+65710008,Acute respiratory failure (disorder),respiratory_ent,Y,N,6
+236077008,Protracted diarrhea,digestive,Y,N,6
+197927001,Recurrent urinary tract infection,kidney_urinary,Y,N,6
+132281000119108,Acute deep venous thrombosis (disorder),cardiovascular,Y,N,6
+27942005,Shock (disorder),cardiovascular,Y,N,6
+128188000,Cerebral palsy (disorder),neurological,Y,Y,5
+221360009,Spasticity (finding),symptom,Y,N,5
+262574004,Bullet wound,injury,Y,N,5
+267060006,Diarrhea symptom (finding),symptom,Y,N,5
+83664006,Idiopathic atrophic hypothyroidism,endocrine_metabolic,Y,Y,5
+770349000,Sepsis caused by virus (disorder),infection,Y,N,5
+706870000,Acute pulmonary embolism (disorder),cardiovascular,Y,N,5
+314994000,Metastasis from malignant tumor of prostate (disorder),cancer,Y,Y,5
+65275009,Acute Cholecystitis,kidney_urinary,Y,N,4
+275272006,Brain damage - traumatic,injury,Y,Y,4
+444470001,Injury of anterior cruciate ligament,injury,Y,N,4
+97331000119101,Macular edema and retinopathy due to type 2 diabetes mellitus (disorder),endocrine_metabolic,Y,Y,4
+235919008,Cholelithiasis,digestive,Y,N,4
+109838007,Overlapping malignant neoplasm of colon,cancer,Y,Y,4
+110359009,Intellectual disability (disorder),neurological,Y,Y,4
+235595009,Gastroesophageal reflux disease (disorder),digestive,Y,Y,4
+68235000,Nasal congestion (finding),symptom,Y,N,4
+67782005,Acute respiratory distress syndrome (disorder),respiratory_ent,Y,N,4
+69896004,Rheumatoid arthritis,musculoskeletal,Y,Y,4
+698754002,Chronic paralysis due to lesion of spinal cord,neurological,Y,Y,3
+66857006,Hemoptysis (finding),symptom,Y,N,3
+94260004,Secondary malignant neoplasm of colon,cancer,Y,Y,3
+422587007,Nausea (finding),symptom,Y,N,3
+249497008,Vomiting symptom (finding),symptom,Y,N,3
+93761005,Primary malignant neoplasm of colon,cancer,Y,Y,2
+195967001,Asthma,respiratory_ent,Y,Y,2
+22253000,Pain (finding),symptom,Y,N,2
+398152000,Poor muscle tone (finding),symptom,Y,N,2
+403192003,Third degree burn,injury,Y,N,2
+11218009,Infection caused by Pseudomonas aeruginosa,infection,Y,N,1
+190905008,Cystic Fibrosis,respiratory_ent,Y,Y,1
+234466008,Acquired coagulation disorder (disorder),blood,Y,N,1
+225444004,At risk for suicide (finding),mental_health,Y,N,1
+239720000,Tear of meniscus of knee,injury,Y,N,1
+157265008,Dislocation of hip joint (disorder),injury,Y,N,1
+1734006,Fracture of the vertebral column with spinal cord injury,injury,Y,N,1
+161622006,History of lower limb amputation (situation),cardiovascular,Y,N,1
+1501000119109,Proliferative diabetic retinopathy due to type II diabetes mellitus (disorder),endocrine_metabolic,Y,Y,1
+370143000,Major depression disorder,mental_health,Y,Y,1
+45816000,Pyelonephritis,kidney_urinary,Y,N,1
+431856006,Chronic kidney disease stage 2 (disorder),kidney_urinary,Y,Y,1
+425048006,Non-small cell carcinoma of lung  TNM stage 2 (disorder),cancer,Y,Y,1
+427089005,Male Infertility,pregnancy_reproductive,Y,N,1
+40095003,Injury of kidney (disorder),injury,Y,N,1
+76916001,Spina bifida occulta (disorder),neurological,Y,Y,1
+86175003,Injury of heart (disorder),injury,Y,N,1
+90781000119102,Microalbuminuria due to type 2 diabetes mellitus (disorder),endocrine_metabolic,Y,Y,1
