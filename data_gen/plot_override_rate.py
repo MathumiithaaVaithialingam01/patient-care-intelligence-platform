@@ -9,7 +9,7 @@ import psycopg2
 
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "v1"
 OUT = f"docs/override_rate_{VERSION}.png"
-BANDS = ["low", "medium", "high"]
+BANDS = ["medium", "high"]
 ACTIONS = ["approve", "edit", "reject"]
 COLORS = {"approve": "#4C9F70", "edit": "#E0A030", "reject": "#C0504D"}
 
