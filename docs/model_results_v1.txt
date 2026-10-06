@@ -1,0 +1,38 @@
+episodes 713, readmitted 181 (25.4%), patients 170
+
+PER FOLD (each fold holds out whole patients)
+fold 1: test episodes 156, readmitted 44
+  baseline               precision 0.33  recall 0.93  AUC 0.68  avg-precision 0.39
+  xgboost                precision 0.42  recall 0.50  AUC 0.75  avg-precision 0.51
+fold 2: test episodes 141, readmitted 37
+  baseline               precision 0.35  recall 0.89  AUC 0.76  avg-precision 0.46
+  xgboost                precision 0.53  recall 0.92  AUC 0.89  avg-precision 0.75
+fold 3: test episodes 138, readmitted 33
+  baseline               precision 0.33  recall 0.91  AUC 0.71  avg-precision 0.36
+  xgboost                precision 0.34  recall 0.67  AUC 0.74  avg-precision 0.44
+fold 4: test episodes 139, readmitted 34
+  baseline               precision 0.51  recall 0.91  AUC 0.92  avg-precision 0.78
+  xgboost                precision 0.81  recall 0.65  AUC 0.96  avg-precision 0.86
+fold 5: test episodes 139, readmitted 33
+  baseline               precision 0.47  recall 0.91  AUC 0.87  avg-precision 0.64
+  xgboost                precision 0.71  recall 0.67  AUC 0.93  avg-precision 0.79
+
+ALL FOLDS POOLED
+baseline               precision 0.38  recall 0.91  AUC 0.78  avg-precision 0.47
+xgboost                precision 0.51  recall 0.67  AUC 0.86  avg-precision 0.65
+
+WITHOUT THE TOP 10 PATIENTS (382 episodes, 6 readmitted)
+baseline               precision 0.02  recall 0.50  AUC 0.63  avg-precision 0.07
+xgboost                precision 0.24  recall 0.67  AUC 0.83  avg-precision 0.55
+
+FEATURE IMPORTANCE (gain, higher = used more)
+  days_since_last_discharge        15.9
+  prior_inpatient_12m               7.7
+  n_chronic                         6.9
+  age_at_discharge                  5.6
+  los_days                          5.1
+  prior_ed_12m                      3.9
+  prior_visits_12m                  3.4
+  n_clinical_active                 3.1
+  n_stays_in_episode                3.0
+  is_male                           1.8
