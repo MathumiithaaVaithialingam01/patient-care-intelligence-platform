@@ -14,6 +14,18 @@ model's own top reasons mostly lower risk for those patients. That is a queue
 problem, not a wording problem. The wrong_priority rejects follow a rule I set
 (reject when two of the three top reasons lower risk), so they show where the
 queue disagrees with its own reasons, not what a clinician would do.
+v5 was reviewed the same way, on the same 20 episodes. The totals match v4: 8
+approved, 2 edited, 10 rejected, all 10 for wrong_priority. Under the totals, four
+drafts changed. The language model fixed two that the template could not: the
+abuse admission now has a safety plan, and the 12-versus-1-day conflict is gone.
+It also made two new mistakes: it invented "suspected recurrence" for lung cancer
+patients (twice in 20 drafts), and for a colon tumor stay it left out the action
+for the tumor itself. It also broke two rules in small ways ("3 days after
+discharge" and "within the next month"). The number guard missed both, because it
+checks digits only and the 3 appears elsewhere in the note. The 10 rejects are
+the same 10 episodes where at most one of the top three reasons raises risk. That
+is the rule I set, so it is not independent proof. Next: put that rule in the
+agent's risk gate and test it with a reviewer who did not write the rule.
 
 Same 311 medium and high risk episodes in every version. Low-risk episodes (402)
 get no draft: the risk gate.
@@ -25,6 +37,7 @@ get no draft: the risk gate.
 | v3 | Adds chronic conditions, recent history and the last discharge date from the note. | 90% (18 of 20) | 55% (11 of 20) | wrong_priority 9, missing_context 2 | Show only reasons that raise risk, fix display bugs, add the other-conditions line and reason for admission, spread the sample across more patients (v4). |
 Override rate = share of drafts edited or rejected (not approved as written).
 | v4 | Plan states only the reasons that raise risk. Adds the reason for admission and other active conditions when the note has them. | 60% (12 of 20) | 50% (10 of 20) | wrong_priority 9, missing_context 1 | A language model writes the plan so the actions fit the stay (for example COVID pneumonia). Decide whether the queue should only include episodes where at least two reasons raise risk (v5). |
+| v5 | A language model (gpt-oss-20b on Groq) writes the plan from the discharge note, with rules and a guard against numbers that are not in the note. | 60% (12 of 20) | 50% (10 of 20) | wrong_priority 10 | Stop review rounds here. Move the priority rule into the agent's risk gate and test it with an independent reviewer. Fix: invented claims, time limits written as words, history line left out. |
 
 ## How it is measured
 - Every draft is stored in `draft_plans` with its version, risk score and citations.
