@@ -16,8 +16,14 @@ Written in plain words. Each item says what the limit is and why it matters. Ite
 7. **v1 and v2 reviewers were simulated** by rules the author wrote. The drop in override rates (52.4% to 28.0%, and 24.4% to 10.6%) shows the pipeline works. It is not evidence about real clinicians.
 8. **v3 reviews were not an independent clinical review.** The reviewer is the project author, who is not a clinician. The decisions were suggested by an AI assistant and confirmed by the author. Only 20 drafts were reviewed, so the rates are rough. v3 rates should not be compared directly with v1 and v2.
 9. **Drafts v1 to v4 are written by a template; v5 is written by a language model** (gpt-oss-20b on Groq). The model fixed some template mistakes and made new ones: it invented "suspected recurrence" for lung cancer patients and left out the main action in one case. A guard blocks numbers that are not in the note, but it misses time limits written as words.
-12. **The v5 model call sends synthetic notes to a hosted service.** This is fine for synthetic data. With real patient data it would need a private or local model.
 
-## About use
+## Other Limits
 10. **Not for clinical use.** This is a portfolio project on synthetic data.
 11. **Runs locally for now.** The AWS and Snowflake parts are (pending).
+
+12. **The v5 model call sends synthetic notes to a hosted service.** This is fine for synthetic data. With real patient data it would need a private or local model.
+13. **The vitals are random.** The simulated wearable readings do not depend on the risk score or on readmission. They exist to test the data pipeline (files, DynamoDB, Snowflake), so they carry no real signal and should not be read as evidence that vitals help predict readmission.
+
+14. **The review loop is small and partly circular.** Each round (v3, v4, v5) has 20 reviews on the same episodes, so the override rates (90%, 60%, 60%) are rough and a change of a few reviews moves them a lot. I am not a clinician, and my decisions were helped by an AI assistant's suggested picks. I set the rule for "wrong priority" myself (reject when two of the three top reasons lower risk), so those rejects are not independent evidence. Rounds v3 to v5 cannot be compared with the simulated v1 and v2. The next test needs an independent reviewer.
+
+
