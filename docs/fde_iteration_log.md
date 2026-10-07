@@ -7,6 +7,13 @@ v3 is different: I reviewed 20 drafts myself. I am not a clinician. The picks
 were suggested by an AI assistant and confirmed by me. So v3 cannot be compared
 with v1 and v2. With 20 reviews, one decision moves a rate by 5 points, so read
 the rates as rough. 2 of 20 were approved (10%).
+v4 was reviewed the same way as v3 (20 drafts, mostly the same episodes). 8 of 20
+were approved (40%), 2 edited, 10 rejected. The wording fixes raised approvals
+from 10% to 40%. Rejects stayed near half, and 9 of 10 are wrong_priority: the
+model's own top reasons mostly lower risk for those patients. That is a queue
+problem, not a wording problem. The wrong_priority rejects follow a rule I set
+(reject when two of the three top reasons lower risk), so they show where the
+queue disagrees with its own reasons, not what a clinician would do.
 
 Same 311 medium and high risk episodes in every version. Low-risk episodes (402)
 get no draft: the risk gate.
@@ -17,6 +24,7 @@ get no draft: the risk gate.
 | v2 | States top 3 reasons (from SHAP). Cites the discharge note. | 28.0% | 10.6% | missing_context 16, too_generic 6, unsupported_claim 6 | Add chronic conditions and recent history from the note (v3). |
 | v3 | Adds chronic conditions, recent history and the last discharge date from the note. | 90% (18 of 20) | 55% (11 of 20) | wrong_priority 9, missing_context 2 | Show only reasons that raise risk, fix display bugs, add the other-conditions line and reason for admission, spread the sample across more patients (v4). |
 Override rate = share of drafts edited or rejected (not approved as written).
+| v4 | Plan states only the reasons that raise risk. Adds the reason for admission and other active conditions when the note has them. | 60% (12 of 20) | 50% (10 of 20) | wrong_priority 9, missing_context 1 | A language model writes the plan so the actions fit the stay (for example COVID pneumonia). Decide whether the queue should only include episodes where at least two reasons raise risk (v5). |
 
 ## How it is measured
 - Every draft is stored in `draft_plans` with its version, risk score and citations.
