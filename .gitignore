@@ -5,4 +5,5 @@ __pycache__/
 data/
 *.csv
 !seeds/*.csv
+.DS_Storedata/vitals/
 .DS_Store
