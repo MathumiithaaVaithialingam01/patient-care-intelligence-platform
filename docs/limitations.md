@@ -15,7 +15,8 @@ Written in plain words. Each item says what the limit is and why it matters. Ite
 ## About the review loop
 7. **v1 and v2 reviewers were simulated** by rules the author wrote. The drop in override rates (52.4% to 28.0%, and 24.4% to 10.6%) shows the pipeline works. It is not evidence about real clinicians.
 8. **v3 reviews were not an independent clinical review.** The reviewer is the project author, who is not a clinician. The decisions were suggested by an AI assistant and confirmed by the author. Only 20 drafts were reviewed, so the rates are rough. v3 rates should not be compared directly with v1 and v2.
-9. **The draft care plans are written by a template**, not by a language model (until the language-model step is built). They copy the model's top reasons, including reasons that lower risk, and they do not yet copy the "other active conditions" line or the reason for admission.
+9. **Drafts v1 to v4 are written by a template; v5 is written by a language model** (gpt-oss-20b on Groq). The model fixed some template mistakes and made new ones: it invented "suspected recurrence" for lung cancer patients and left out the main action in one case. A guard blocks numbers that are not in the note, but it misses time limits written as words.
+12. **The v5 model call sends synthetic notes to a hosted service.** This is fine for synthetic data. With real patient data it would need a private or local model.
 
 ## About use
 10. **Not for clinical use.** This is a portfolio project on synthetic data.
