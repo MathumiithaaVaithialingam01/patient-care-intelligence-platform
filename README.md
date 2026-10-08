@@ -15,21 +15,27 @@ Two loops in one project:
 
 ## Architecture
 
-Solid boxes are built. Dashed boxes are planned.
+Solid boxes are built. Dashed boxes are planned. The box labelled "Care agent" is the agent part. The "HUMAN IN THE LOOP" box is where a person decides. The "FDE improvement loop" box is the measure-fix-measure part.
 
 ```mermaid
 flowchart TD
     S1["Synthea synthetic data"] --> PG[("PostgreSQL")]
     S2["Vitals simulator (random)"] --> PG
-    PG --> M["Risk model: XGBoost + SHAP"]
+    PG --> M["Risk model: XGBoost + SHAP (classic ML)"]
     M --> SC["Risk score, band, top reasons"]
-    SC --> G{"Risk gate"}
-    G -->|"enough reasons raise risk"| W["Draft writer: language model"]
-    G -->|"skipped"| SK["No draft"]
-    W --> H{"Person: approve, edit or reject"}
-    H --> D[("Decisions recorded")]
-    D --> L["Override rate and reasons: improvement loop"]
-    L -.->|"fix, then measure again"| W
+    SC --> G
+
+    subgraph AGENT["Care agent (LangGraph, agentic AI)"]
+        G{"Risk gate"} -->|"enough reasons raise risk"| W["Draft writer: language model (GenAI)"]
+        G -->|"skipped"| SK["No draft"]
+        W --> H{"HUMAN IN THE LOOP: person approves, edits or rejects"}
+        H --> SV["Save draft and decision"]
+    end
+
+    SV --> D[("Decisions recorded")]
+    D --> L["FDE improvement loop: measure override rate, find cause, fix, measure again"]
+    L -.->|"better writer or rules"| W
+
     PG --> DBT["dbt star schema + 16 tests"]
     S2 -.-> DDB[("DynamoDB")]
     DDB -.-> S3[("S3")]
@@ -37,7 +43,9 @@ flowchart TD
     S3 -.-> SF
 
     classDef planned stroke-dasharray: 5 5
+    classDef human stroke-width: 4px
     class DDB,S3,SF planned
+    class H human
 ```
 
 ## What is built
