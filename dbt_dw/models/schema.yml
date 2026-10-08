@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: dim_patient
+    columns:
+      - name: patient_id
+        tests: [unique, not_null]
+
+  - name: dim_provider
+    columns:
+      - name: provider_id
+        tests: [unique, not_null]
+
+  - name: fact_encounters
+    columns:
+      - name: encounter_id
+        tests: [unique, not_null]
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_id
+      - name: provider_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_provider')
+                field: provider_id
+
+  - name: fact_episodes
+    columns:
+      - name: episode_id
+        tests: [unique, not_null]
+      - name: patient_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_id
+      - name: readmitted_30d
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: risk_band
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['low', 'medium', 'high']
+
+  - name: fact_vitals
+    columns:
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_id
