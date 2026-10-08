@@ -94,7 +94,7 @@ def save(state):
                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                    ON CONFLICT DO NOTHING""",
                 (state["enc_id"], VERSION, r["action"], r.get("reject_reason"),
-                 r.get("edit_summary"), REVIEWER, r.get("seconds")))
+                r.get("edit_summary"), r.get("reviewer") or REVIEWER, r.get("seconds")))
     conn.commit()
     conn.close()
     return {"saved": True}
