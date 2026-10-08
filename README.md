@@ -1,32 +1,86 @@
 # Patient Care Intelligence Platform
 
-I'm building this to learn data engineering and applied AI by taking one project all the way from raw data to a decision that a person signs off on. It's a work in progress, so this page will keep changing.
-
-A patient care platform built on **synthetic data** (Synthea). It brings visit records and wearable vitals into a warehouse, predicts 30-day readmission risk, drafts a care plan that cites its sources, and pauses for a clinician to approve, edit or reject it. Every decision is recorded.
+A patient care workflow on **synthetic data** (Synthea). It brings visit records and simulated wearable vitals into a star schema, scores 30-day readmission risk, drafts a care plan that points to its source note, and pauses for a person to approve, edit or reject it. Every decision is recorded and measured, so the drafts can be improved round after round.
 
 > Synthetic data only. Not for clinical use.
 
-**Status:** work in progress.
+**Status: work in progress (about 58%).** See "What is built" below.
 
-## Goal
+## The idea
 
-Build a complete data-to-decision loop with a human in it:
-1. Collect and clean patient data (data engineering)
-2. Predict readmission risk and explain it (ML)
-3. Draft a care plan with sources that can be checked (GenAI, RAG)
-4. Run the steps in one workflow that pauses for a person (agentic AI, human-in-the-loop)
-5. Record every decision and measure how people use it (forward deployed engineering)
+Two loops in one project:
 
-## Planned stack
+- **Human in the loop:** a person approves, edits or rejects each draft and says why.
+- **Improvement loop:** measure how often drafts get changed, find the cause, fix it, measure again.
 
-Python, PostgreSQL (AWS RDS), DynamoDB, S3, Snowflake, dbt, XGBoost, SHAP, AWS Bedrock, Pydantic, LangGraph, Streamlit, pytest.
+## What is built
 
-## How to run
+| Part | Status |
+|---|---|
+| Synthea data loaded into PostgreSQL (patients, providers, visits, conditions, notes) | Done |
+| Readmission label checked and corrected (transfers merged into one stay: 30.9% to 25.1%) | Done |
+| Risk model with point-in-time features, patient-grouped validation, SHAP reasons | Done |
+| Risk bands (actual readmission rate: low 4.7%, medium 46.3%, high 58.3%) | Done |
+| Review page in Streamlit (approve / edit / reject with a reason) | Done |
+| Review loop, rounds v1 to v5, with override rate per round | Done |
+| Care agent in LangGraph: load, risk gate, draft, pause for a person, save | Done (first version) |
+| Vitals simulator (random readings, to test the pipeline) | Done |
+| Star schema in dbt on local Postgres, with 16 passing tests | Done |
+| Snowflake load of the star schema | Planned |
+| AWS parts (RDS, DynamoDB, S3, Bedrock) | Planned (runs locally until then) |
+| Notes assistant with citations | Planned |
+| Tests, retries and a failure log for the pipeline | Planned |
 
-Coming soon.
+## What is AI here, honestly
+
+- **Risk model:** classic machine learning (XGBoost), not generative AI.
+- **Drafts v1 to v4:** written by a template.
+- **Drafts v5:** written by a language model (gpt-oss-20b on Groq), with a guard that blocks numbers not found in the note.
+- **Agent:** a LangGraph workflow with a real pause for a human.
+
+## Review loop results
+
+20 reviews per round, reviewed by the project author (not a clinician). The rates are rough.
+
+| Round | Writer | Override rate (edited + rejected) |
+|---|---|---|
+| v3 | template | 90% |
+| v4 | template, text fixed | 60% |
+| v5 | language model | 60% |
+
+v1 and v2 were simulated reviewers, so they only show that the pipeline works. The rounds are not independent evidence: the author set one of the reject rules. A fresh test with an independent reviewer is still needed.
+
+## The risk gate
+
+The agent drafts a plan only if at least two of the top three reasons raise risk. This skips 164 of 311 medium and high episodes (53%). The drafted group had a 58.5% real readmission rate and the skipped group 46.3%. So the gate **saves reviewer work, but it is not a safety filter**: 47% of the real readmissions were in the skipped group.
+
+## Star schema (dbt)
+
+- Dimensions: `dim_patient`, `dim_provider`
+- Facts: `fact_encounters` (visits), `fact_episodes` (hospital stays with features, score and real outcome), `fact_vitals` (readings)
+
+## How to run (current local setup)
+
+```
+source env.sh                          # database settings (not in Git)
+read -s GROQ_API_KEY; export GROQ_API_KEY   # only for v5 drafts; type the key at the hidden prompt
+python data_gen/simulate_vitals.py     # makes the random vitals file
+python data_gen/load_vitals.py         # loads it into Postgres
+dbt run                                # builds the star schema
+dbt test                               # runs the 16 checks
+python -m streamlit run app/review_queue.py      # review page
+python agent/care_agent.py <episode id start>    # agent with a human pause
+```
+
+Setup details for the first data load will be added.
 
 ## Limitations
 
-- All data is synthetic.
-- Any clinician reviews are simulated.
-- This is a learning and portfolio project, not a medical product.
+The full list is in `docs/limitations.md`. The main ones:
+
+- All data is synthetic, and a few patients dominate (10 patients account for 175 of 181 readmissions).
+- The risk score is a ranking, not a probability.
+- The vitals are random and carry no real signal.
+- The review rounds are small and done by a non-clinician.
+- The risk gate is a workload control, not a safety filter.
+- This is a portfolio project, not a medical product.
