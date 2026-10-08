@@ -13,6 +13,33 @@ Two loops in one project:
 - **Human in the loop:** a person approves, edits or rejects each draft and says why.
 - **Improvement loop:** measure how often drafts get changed, find the cause, fix it, measure again.
 
+## Architecture
+
+Solid boxes are built. Dashed boxes are planned.
+
+```mermaid
+flowchart TD
+    S1["Synthea synthetic data"] --> PG[("PostgreSQL")]
+    S2["Vitals simulator (random)"] --> PG
+    PG --> M["Risk model: XGBoost + SHAP"]
+    M --> SC["Risk score, band, top reasons"]
+    SC --> G{"Risk gate"}
+    G -->|"enough reasons raise risk"| W["Draft writer: language model"]
+    G -->|"skipped"| SK["No draft"]
+    W --> H{"Person: approve, edit or reject"}
+    H --> D[("Decisions recorded")]
+    D --> L["Override rate and reasons: improvement loop"]
+    L -.->|"fix, then measure again"| W
+    PG --> DBT["dbt star schema + 16 tests"]
+    S2 -.-> DDB[("DynamoDB")]
+    DDB -.-> S3[("S3")]
+    DBT -.-> SF[("Snowflake")]
+    S3 -.-> SF
+
+    classDef planned stroke-dasharray: 5 5
+    class DDB,S3,SF planned
+```
+
 ## What is built
 
 | Part | Status |
