@@ -1,0 +1,12 @@
+care_dw:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PGHOST') }}"
+      port: "{{ env_var('PGPORT') | as_number }}"
+      user: "{{ env_var('PGUSER') }}"
+      password: ""
+      dbname: "{{ env_var('PGDATABASE') }}"
+      schema: dw
+      threads: 4

@@ -1,0 +1,10 @@
+name: care_dw
+version: "1.0.0"
+config-version: 2
+profile: care_dw
+
+model-paths: ["models"]
+
+models:
+  care_dw:
+    +materialized: table

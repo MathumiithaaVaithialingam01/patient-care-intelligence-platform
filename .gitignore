@@ -9,3 +9,8 @@ data/
 .DS_Store
 env.sh
 claude/
+dbt_dw/target/
+dbt_dw/logs/
+dbt_dw/dbt_packages/
+logs/
+dbt_dw/.user.yml

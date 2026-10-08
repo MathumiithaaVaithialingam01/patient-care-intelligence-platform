@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: patients
+      - name: providers
+      - name: encounters
+      - name: episode_scores
+      - name: training_set
