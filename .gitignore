@@ -7,3 +7,4 @@ data/
 !seeds/*.csv
 .DS_Storedata/vitals/
 .DS_Store
+env.sh
