@@ -10,5 +10,5 @@ select
     description,
     reason_code,
     reason_description,
-    extract(epoch from (end_time - start_time)) / 3600.0 as duration_hours
+    {{ dbt.datediff('start_time', 'end_time', 'second') }} / 3600.0 as duration_hours
 from {{ source('raw', 'encounters') }}

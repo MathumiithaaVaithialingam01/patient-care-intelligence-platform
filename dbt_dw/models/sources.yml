@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: raw
-    schema: public
+    schema: "{{ 'RAW' if target.name == 'snowflake' else 'public' }}"
     tables:
       - name: patients
       - name: providers

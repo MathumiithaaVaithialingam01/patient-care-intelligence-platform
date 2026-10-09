@@ -10,3 +10,13 @@ care_dw:
       dbname: "{{ env_var('PGDATABASE') }}"
       schema: dw
       threads: 4
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: ACCOUNTADMIN
+      warehouse: CARE_WH
+      database: CARE_DW
+      schema: DW
+      threads: 4
