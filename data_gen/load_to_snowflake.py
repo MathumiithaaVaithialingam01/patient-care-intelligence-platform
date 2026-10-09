@@ -13,6 +13,7 @@ import psycopg2
 import snowflake.connector
 from cryptography.hazmat.primitives import serialization
 from snowflake.connector.pandas_tools import write_pandas
+from pipeline_utils import retry
 
 TABLES = [
     "patients",
@@ -23,7 +24,7 @@ TABLES = [
     "raw_vitals",
 ]
 
-
+@retry(tries=3, wait=2.0, step="connect to postgres")
 def pg_connect():
     return psycopg2.connect(
         host=os.environ["PGHOST"],
@@ -32,7 +33,7 @@ def pg_connect():
         user=os.environ["PGUSER"],
     )
 
-
+@retry(tries=3, wait=2.0, step="connect to snowflake")
 def sf_connect():
     with open(os.environ["SNOWFLAKE_PRIVATE_KEY_PATH"], "rb") as f:
         key = serialization.load_pem_private_key(f.read(), password=None)
@@ -78,34 +79,45 @@ def clean(df):
     return df
 
 
+@retry(tries=3, wait=2.0, step="load table")
+def load_table(pg, sf, name):
+    """Copy one table. Safe to retry, because each load replaces the table."""
+    df = clean(read_table(pg, name))
+    ok, _, _, _ = write_pandas(
+        sf,
+        df,
+        table_name=name.upper(),
+        database="CARE_DW",
+        schema="RAW",
+        auto_create_table=True,
+        overwrite=True,
+        quote_identifiers=False,
+        use_logical_type=True,
+    )
+    cur = sf.cursor()
+    cur.execute(f"SELECT COUNT(*) FROM CARE_DW.RAW.{name.upper()}")
+    in_sf = cur.fetchone()[0]
+    cur.close()
+    if not ok or in_sf != len(df):
+        raise RuntimeError(
+            f"row count mismatch for {name}: postgres {len(df)}, snowflake {in_sf}"
+        )
+    return len(df), in_sf
+
+
 def main():
     pg = pg_connect()
     sf = sf_connect()
     failed = []
     for name in TABLES:
         try:
-            df = clean(read_table(pg, name))
-            ok, _, nrows, _ = write_pandas(
-                sf,
-                df,
-                table_name=name.upper(),
-                database="CARE_DW",
-                schema="RAW",
-                auto_create_table=True,
-                overwrite=True,
-                quote_identifiers=False,
-                use_logical_type=True,
-            )
-            cur = sf.cursor()
-            cur.execute(f"SELECT COUNT(*) FROM CARE_DW.RAW.{name.upper()}")
-            in_sf = cur.fetchone()[0]
-            cur.close()
-            status = "OK" if ok and in_sf == len(df) else "MISMATCH"
-            print(f"{name}: postgres {len(df)} rows, snowflake {in_sf} rows, {status}")
-            if status != "OK":
-                failed.append(name)
+            n_pg, n_sf = load_table(pg, sf, name)
+            print(f"{name}: postgres {n_pg} rows, snowflake {n_sf} rows, OK")
         except Exception as e:  # keep going so one bad table does not hide the rest
-            print(f"{name}: FAILED ({type(e).__name__}: {e})")
+            print(
+                f"{name}: FAILED after retries ({type(e).__name__}: {e})"
+                " - see logs/failures.log"
+            )
             failed.append(name)
     pg.close()
     sf.close()
