@@ -4,7 +4,7 @@ A patient care workflow on **synthetic data** (Synthea). It brings visit records
 
 > Synthetic data only. Not for clinical use.
 
-**Status: work in progress (about 58%).** See "What is built" below.
+**Status: work in progress (about 70%).** See "What is built" below.
 
 ## The idea
 
@@ -36,15 +36,16 @@ flowchart TD
     D --> L["FDE improvement loop: measure override rate, find cause, fix, measure again"]
     L -.->|"better writer or rules"| W
 
-    PG --> DBT["dbt star schema + 16 tests"]
+    PG --> DBT["dbt star schema + 16 tests (runs on Postgres and Snowflake)"]
+    PG -->|"load script with retries"| SF[("Snowflake")]
+    SF --> DBT
     S2 -.-> DDB[("DynamoDB")]
     DDB -.-> S3[("S3")]
-    DBT -.-> SF[("Snowflake")]
     S3 -.-> SF
 
     classDef planned stroke-dasharray: 5 5
     classDef human stroke-width: 4px
-    class DDB,S3,SF planned
+    class DDB,S3 planned
     class H human
 ```
 
@@ -59,12 +60,13 @@ flowchart TD
 | Review page in Streamlit (approve / edit / reject with a reason) | Done |
 | Review loop, rounds v1 to v5, with override rate per round | Done |
 | Care agent in LangGraph: load, risk gate, draft, pause for a person, save | Done (first version) |
+| Care agent page in Streamlit (approve / edit / reject on the page) | Done |
 | Vitals simulator (random readings, to test the pipeline) | Done |
 | Star schema in dbt on local Postgres, with 16 passing tests | Done |
-| Snowflake load of the star schema | Planned |
-| AWS parts (RDS, DynamoDB, S3, Bedrock) | Planned (runs locally until then) |
+| Snowflake: raw tables loaded, same star schema built there, same 16 tests pass | Done |
+| Retries, a failure log and automatic tests for the loaders | Done |
+| AWS parts (DynamoDB first; RDS, S3, Bedrock optional) | Planned (runs locally until then) |
 | Notes assistant with citations | Planned |
-| Tests, retries and a failure log for the pipeline | Planned |
 
 ## What is AI here, honestly
 
@@ -94,18 +96,27 @@ The agent drafts a plan only if at least two of the top three reasons raise risk
 - Dimensions: `dim_patient`, `dim_provider`
 - Facts: `fact_encounters` (visits), `fact_episodes` (hospital stays with features, score and real outcome), `fact_vitals` (readings)
 
-## How to run (current local setup)
+The same models and the same 16 tests run on local Postgres and on Snowflake. dbt picks the right raw schema from the target (`--target snowflake`).
+
+## How to run (current setup)
 
 ```
-source env.sh                          # database settings (not in Git)
+source env.sh                          # database and Snowflake settings (not in Git)
 read -s GROQ_API_KEY; export GROQ_API_KEY   # only for v5 drafts; type the key at the hidden prompt
 python data_gen/simulate_vitals.py     # makes the random vitals file
-python data_gen/load_vitals.py         # loads it into Postgres
-dbt run                                # builds the star schema
+python data_gen/load_vitals.py         # loads it into Postgres (retries, row check)
+dbt run                                # builds the star schema on Postgres
 dbt test                               # runs the 16 checks
+python data_gen/load_to_snowflake.py   # copies raw tables to Snowflake (key file login)
+dbt run --target snowflake             # builds the star schema on Snowflake
+dbt test --target snowflake            # runs the 16 checks on Snowflake
+python -m pytest tests -v              # tests for the retry and failure log
 python -m streamlit run app/review_queue.py      # review page
-python agent/care_agent.py <episode id start>    # agent with a human pause
+python -m streamlit run app/agent_page.py        # agent page with a human pause
+python agent/care_agent.py <episode id start>    # agent in the terminal
 ```
+
+Failures from the loaders are written to `logs/failures.log` (not in Git). Snowflake login uses a key file kept outside the project folder; its path is set in `env.sh`.
 
 Setup details for the first data load will be added.
 
@@ -118,4 +129,5 @@ The full list is in `docs/limitations.md`. The main ones:
 - The vitals are random and carry no real signal.
 - The review rounds are small and done by a non-clinician.
 - The risk gate is a workload control, not a safety filter.
+- Snowflake is a personal trial setup (high-privilege role, key file on the laptop), not how a company would run it.
 - This is a portfolio project, not a medical product.
