@@ -7,8 +7,8 @@ import csv
 import io
 import json
 from pathlib import Path
-
 import psycopg2
+from pipeline_utils import retry
 
 FILE = Path(__file__).resolve().parent.parent / "data" / "vitals" / "vitals.jsonl"
 
@@ -24,7 +24,31 @@ CREATE TABLE IF NOT EXISTS raw_vitals (
 """
 
 
+@retry(tries=3, wait=2.0, step="load vitals into postgres")
+def load_into_postgres(buf, expected):
+    """Replace the table contents in one transaction.
+    Safe to retry: if anything fails, nothing is saved."""
+    buf.seek(0)
+    conn = psycopg2.connect()
+    try:
+        cur = conn.cursor()
+        cur.execute(DDL)
+        cur.execute("TRUNCATE raw_vitals")
+        cur.copy_expert("COPY raw_vitals (patient_id, ts, heart_rate, spo2, device_id) "
+                        "FROM STDIN WITH (FORMAT csv)", buf)
+        cur.execute("SELECT COUNT(*) FROM raw_vitals")
+        in_table = cur.fetchone()[0]
+        if in_table != expected:
+            raise RuntimeError(f"row count mismatch: file {expected}, table {in_table}")
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def main():
+    if not FILE.exists():
+        raise SystemExit(f"vitals file not found: {FILE} (run the simulator first)")
+
     buf = io.StringIO()
     writer = csv.writer(buf)
     n = 0
@@ -34,16 +58,8 @@ def main():
             writer.writerow([r["patient_id"], r["ts"], r["heart_rate"],
                              r["spo2"], r["device_id"]])
             n += 1
-    buf.seek(0)
 
-    conn = psycopg2.connect()
-    cur = conn.cursor()
-    cur.execute(DDL)
-    cur.execute("TRUNCATE raw_vitals")
-    cur.copy_expert("COPY raw_vitals (patient_id, ts, heart_rate, spo2, device_id) "
-                    "FROM STDIN WITH (FORMAT csv)", buf)
-    conn.commit()
-    conn.close()
+    load_into_postgres(buf, n)
     print(f"loaded {n} readings into raw_vitals")
 
 

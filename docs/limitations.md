@@ -29,3 +29,5 @@ Written in plain words. Each item says what the limit is and why it matters. Ite
 15. **The risk gate saves work, but it is not a safety filter.** The gate drafts a plan only if at least two of the top three reasons raise risk. It skips 164 of 311 medium and high episodes (53%). The drafted group had a 58.5% real readmission rate and the skipped group 46.3%, so the gate sorts the episodes, but 76 of the 162 real readmissions (47%) are in the skipped group. In a real system, skipped episodes would need a lighter path, such as a plain list for the coordinator. The gate rule was chosen by the author and checked on the same data, so it needs a fresh test.
 
 16. **Decision times are rough.** The seconds-to-decide figure counts the time the review page was open, including time away from the screen, so it is not a measure of reading time.
+
+17. **Snowflake is set up as a personal trial, not as a company would.** It uses the highest-privilege role (ACCOUNTADMIN), and the login key file has no passphrase and sits on the laptop. A real team would use a limited role for dbt and keep keys in a secrets manager.
