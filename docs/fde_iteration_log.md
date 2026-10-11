@@ -52,3 +52,19 @@ Override rate = share of drafts edited or rejected (not approved as written).
 - About 10 patients hold most readmissions in this synthetic data.
 - All 311 v3 drafts come from only 19 patients. Six lung-cancer patients
   account for 76% of them. The 20 reviewed drafts are a small sample.
+
+  ## Notes assistant: first improvement loop (11 Oct 2026)
+
+Same loop as above, applied to the notes assistant. Test case: one patient with 46 notes, question "Summarize the last 3 visits." I checked every answer against the real notes in the database, not only against the guard.
+
+| Round | Instruction change | Result | Next change |
+|---|---|---|---|
+| 1 | First version: use only the notes, cite [n], say "The notes do not say." if the answer is missing. | Guard passed. Two of three visits were correct. Visit 1 said the admission was "related to" breast cancer, but the note said the reason was "not recorded" (the cancer was only listed as a chronic condition). | Take the admission reason only from the "Reason for admission" line. |
+| 2 | Added the reason rule. | The reason was now correct, but the model dropped all citations. The guard flagged it: "no citation in the answer". | Require a [n] at the end of every bullet and sentence. |
+| 3 | Strengthened the citation rule. | All three visits correct, cited, guard passed. | Wider check on 5 to 10 patients (pending). |
+
+What this showed:
+- The guard checks form (real citations, numbers found in the notes). It cannot check meaning. The wrong "related to" claim passed it.
+- A fix for one problem can cause another. Round 2 fixed the reason and broke the citations, and the guard caught that.
+- Checking against the real rows found the problem, not the guard.
+- This is one patient and one run, so it is a first result, not a measured rate.

@@ -19,7 +19,7 @@ Written in plain words. Each item says what the limit is and why it matters. Ite
 
 ## Other Limits
 10. **Not for clinical use.** This is a portfolio project on synthetic data.
-11. **Runs locally for now.** The AWS and Snowflake parts are (pending).
+11. **Mostly local for now.** The pipeline runs on a laptop with a local PostgreSQL database. The Snowflake load and the dbt star schema work (on a trial account). The AWS parts (DynamoDB, Lambda, S3) are (pending).
 
 12. **The v5 model call sends synthetic notes to a hosted service.** This is fine for synthetic data. With real patient data it would need a private or local model.
 13. **The vitals are random.** The simulated wearable readings do not depend on the risk score or on readmission. They exist to test the data pipeline (files, DynamoDB, Snowflake), so they carry no real signal and should not be read as evidence that vitals help predict readmission.
@@ -31,3 +31,11 @@ Written in plain words. Each item says what the limit is and why it matters. Ite
 16. **Decision times are rough.** The seconds-to-decide figure counts the time the review page was open, including time away from the screen, so it is not a measure of reading time.
 
 17. **Snowflake is set up as a personal trial, not as a company would.** It uses the highest-privilege role (ACCOUNTADMIN), and the login key file has no passphrase and sits on the laptop. A real team would use a limited role for dbt and keep keys in a secrets manager.
+
+18. **The notes assistant checks form, not meaning.** Its guard confirms that every [number] points to a note it was given, and that every date or number in the answer appears in those notes. It cannot tell whether a sentence says the right thing. In testing, the first version wrote that an admission was "related to" breast cancer when the note said the reason was "not recorded". The guard passed it. A stricter instruction fixed that case, but I checked only one patient, so a wider check is still needed.
+
+19. **Search by meaning cannot tell the template notes apart.** The notes share one template, so their search scores are almost equal (for example 0.563, 0.555, 0.554). For "last visits" the assistant takes the newest notes by date instead. For other questions it reads only the three closest notes, so a fact that sits in a fourth note can be missed, and the assistant may wrongly say "The notes do not say." I tested one rare note (a gynecology admission among 46 notes) and it was found, but I have not tested questions that use different words from the note.
+
+20. **The notes are short and written from a template.** Many fields say "not recorded" or "none on record", and there are no medications, vitals or free text. The assistant shows the method (per-patient search, citations, guards), not clinical value. Real notes would need the chunking, search and guards to be tested again.
+
+21. **The notes assistant has no human review loop yet.** The review loop in this project covers the care-plan drafts. Answers from the notes assistant are not logged, and nobody approves or rejects them. Unverified answers are hidden behind a warning, but a person's decisions are not recorded.

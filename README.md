@@ -65,8 +65,8 @@ flowchart TD
 | Star schema in dbt on local Postgres, with 16 passing tests | Done |
 | Snowflake: raw tables loaded, same star schema built there, same 16 tests pass | Done |
 | Retries, a failure log and automatic tests for the loaders | Done |
-| AWS parts (DynamoDB first; RDS, S3, Bedrock optional) | Planned (runs locally until then) |
-| Notes assistant with citations | Planned |
+| AWS parts (DynamoDB, Lambda, S3; RDS optional) | Planned (runs locally until then). Bedrock is dropped: Groq is the language model. |
+| Notes assistant: per-patient FAISS search, cited answers, citation and number guards, Streamlit page | Done |
 
 ## What is AI here, honestly
 
@@ -74,6 +74,7 @@ flowchart TD
 - **Drafts v1 to v4:** written by a template.
 - **Drafts v5:** written by a language model (gpt-oss-20b on Groq), with a guard that blocks numbers not found in the note.
 - **Agent:** a LangGraph workflow with a real pause for a human.
+- **Notes assistant:** a language model (gpt-oss-20b on Groq) writes answers from one patient's discharge notes. The search that picks the notes is FAISS with a small embedding model: it finds similar text and writes nothing. The checks on the answer (real citations, numbers found in the notes) are plain code with tests, not AI.  Snowflake's built-in search (Cortex) is not available on a trial account, so the search runs on the laptop with FAISS instead.
 
 ## Review loop results
 
@@ -102,7 +103,7 @@ The same models and the same 16 tests run on local Postgres and on Snowflake. db
 
 ```
 source env.sh                          # database and Snowflake settings (not in Git)
-read -s GROQ_API_KEY; export GROQ_API_KEY   # only for v5 drafts; type the key at the hidden prompt
+read -s GROQ_API_KEY; export GROQ_API_KEY   # for v5 drafts and the notes assistant; type the key at the hidden prompt
 python data_gen/simulate_vitals.py     # makes the random vitals file
 python data_gen/load_vitals.py         # loads it into Postgres (retries, row check)
 dbt run                                # builds the star schema on Postgres
@@ -110,9 +111,11 @@ dbt test                               # runs the 16 checks
 python data_gen/load_to_snowflake.py   # copies raw tables to Snowflake (key file login)
 dbt run --target snowflake             # builds the star schema on Snowflake
 dbt test --target snowflake            # runs the 16 checks on Snowflake
-python -m pytest tests -v              # tests for the retry and failure log
+python notes_assistant/build_index.py  # builds the FAISS search index from the notes (needed for the notes tests and page)
+python -m pytest tests -v              # tests for the retry and failure log, and the notes assistant
 python -m streamlit run app/review_queue.py      # review page
 python -m streamlit run app/agent_page.py        # agent page with a human pause
+python -m streamlit run app/notes_page.py        # notes assistant page
 python agent/care_agent.py <episode id start>    # agent in the terminal
 ```
 
