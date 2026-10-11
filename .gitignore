@@ -14,3 +14,4 @@ dbt_dw/logs/
 dbt_dw/dbt_packages/
 logs/
 dbt_dw/.user.yml
+notes_assistant/index/
