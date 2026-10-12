@@ -43,3 +43,12 @@ def test_number_guard_accepts_dates_from_the_note():
 def test_number_guard_rejects_a_wrong_date():
     ok, reason = answer.check_numbers("Admitted 2020-12-17. [1]", "when?", NOTES)
     assert not ok and "2020-12-17" in reason
+
+def test_number_guard_ignores_visit_labels():
+    ok, _ = answer.check_numbers("Visit 2: admitted 2020-12-18. [1]", "when?", NOTES)
+    assert ok
+
+
+def test_number_guard_still_rejects_a_wrong_count():
+    ok, _ = answer.check_numbers("The patient had 2 visits. [1]", "when?", NOTES)
+    assert not ok

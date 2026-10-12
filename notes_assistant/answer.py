@@ -50,6 +50,7 @@ def check_numbers(answer, question, notes):
     """Every number or date in the answer must appear in the notes (or the question)."""
     clean = re.sub(r"\[\d+(?:\s*,\s*\d+)*\]", " ", answer)  # drop [1] citations
     clean = re.sub(r"(?m)^\s*\d+\.\s", "", clean)  # drop list numbering like "1. "
+    clean = re.sub(r"\b[Vv]isit\s+\d+\b", " ", clean)  # drop labels like "Visit 2"
     for dash in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014"):
         clean = clean.replace(dash, "-")  # the model sometimes writes fancy hyphens
     source = " ".join(n["note_text"] for n in notes) + " " + question

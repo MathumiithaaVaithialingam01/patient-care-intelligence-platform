@@ -61,10 +61,22 @@ Same loop as above, applied to the notes assistant. Test case: one patient with 
 |---|---|---|---|
 | 1 | First version: use only the notes, cite [n], say "The notes do not say." if the answer is missing. | Guard passed. Two of three visits were correct. Visit 1 said the admission was "related to" breast cancer, but the note said the reason was "not recorded" (the cancer was only listed as a chronic condition). | Take the admission reason only from the "Reason for admission" line. |
 | 2 | Added the reason rule. | The reason was now correct, but the model dropped all citations. The guard flagged it: "no citation in the answer". | Require a [n] at the end of every bullet and sentence. |
-| 3 | Strengthened the citation rule. | All three visits correct, cited, guard passed. | Wider check on 5 to 10 patients (pending). |
+| 3 | Strengthened the citation rule. | All three visits correct, cited, guard passed. | Wider check on 10 patients (done, see Round 4 below).
+
 
 What this showed:
 - The guard checks form (real citations, numbers found in the notes). It cannot check meaning. The wrong "related to" claim passed it.
 - A fix for one problem can cause another. Round 2 fixed the reason and broke the citations, and the guard caught that.
 - Checking against the real rows found the problem, not the guard.
 - This is one patient and one run, so it is a first result, not a measured rate.
+
+### Round 4: wider check on 10 patients
+
+Same question, "Summarize the last 3 visits", on 10 patients picked at random with a fixed seed (30 visit summaries). The script `notes_assistant/check_many.py` writes each answer next to its source notes so they can be compared.
+
+| Step | Result | Next change |
+|---|---|---|
+| First run | Guard passed 9 of 10. The one flag was a false alarm: the model labelled bullets "Visit 1, Visit 2, Visit 3" and the guard did not find "2" in the notes. Compared with the notes by an AI assistant: no invented claims in all 30 summaries. | Ignore "Visit N" labels in the number guard. Add two tests (labels ignored, a wrong count still rejected). |
+| Second run | Guard passed 10 of 10. 11 tests pass. | Record the limits. |
+
+Limits found: one answer left out an active condition the notes listed ("Shock"), and one used a discharge date next to the word "admission". The comparison was not done by an independent person, and 10 patients on one run is a small sample, so this is not a measured error rate.
