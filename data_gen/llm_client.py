@@ -8,14 +8,21 @@ from groq import Groq
 
 MODEL = "openai/gpt-oss-20b"
 
-_client = Groq(max_retries=0)  # no hidden waiting; our own retries below print messages
+_client = None  # created on first use, so importing this file does not need the key
 
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = Groq(max_retries=0)  # no hidden waiting; our own retries below print messages
+    return _client
 
 def ask_model(system, user, retries=4):
     """Send one request. Retry a few times if the call fails or comes back empty."""
+    client = _get_client()  # outside the retry loop: a missing key fails at once, with a clear message
     for attempt in range(retries):
         try:
-            resp = _client.chat.completions.create(
+            resp = client.chat.completions.create(
                 model=MODEL,
                 messages=[{"role": "system", "content": system},
                           {"role": "user", "content": user}],
