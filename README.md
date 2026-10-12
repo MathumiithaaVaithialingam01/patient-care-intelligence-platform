@@ -4,7 +4,7 @@ A patient care workflow on **synthetic data** (Synthea). It brings visit records
 
 > Synthetic data only. Not for clinical use.
 
-**Status: work in progress (about 70%).** See "What is built" below.
+**Status: work in progress (about 85%).** See "What is built" below.
 
 ## The idea
 
@@ -67,6 +67,7 @@ flowchart TD
 | Retries, a failure log and automatic tests for the loaders | Done |
 | AWS parts (DynamoDB, Lambda, S3; RDS optional) | Planned (runs locally until then). Bedrock is dropped: Groq is the language model. |
 | Notes assistant: per-patient FAISS search, cited answers, citation and number guards, Streamlit page | Done |
+| Orchestration: Airflow DAG for the local pipeline (6 tasks, 2 retries each) and a one-command `run_all.sh` | Done (Snowflake branch planned) |
 
 ## What is AI here, honestly
 
@@ -122,6 +123,25 @@ python agent/care_agent.py <episode id start>    # agent in the terminal
 Failures from the loaders are written to `logs/failures.log` (not in Git). Snowflake login uses a key file kept outside the project folder; its path is set in `env.sh`.
 
 Setup details for the first data load will be added.
+
+## Orchestration (Airflow)
+
+The local pipeline also runs as an Airflow DAG (`dags/care_pipeline.py`). The tasks are: simulate vitals, load vitals, dbt run, dbt test, build the notes index, run the tests. Each task retries twice. It runs when I trigger it from the Airflow page. There is no schedule, because it runs on a laptop that is not on all day.
+
+Airflow lives in its own virtual environment outside the project, so its packages cannot break the project's packages. To start it, in a second terminal, from the project folder:
+
+```
+export PATH="$HOME/airflow-venv/bin:$PATH"
+export AIRFLOW_HOME=~/airflow
+export AIRFLOW__CORE__DAGS_FOLDER="$(pwd)/dags"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW__API__HOST=127.0.0.1
+airflow standalone
+```
+
+Then open http://localhost:8080, log in (the first start generates a local login and stores it in `~/airflow`, outside Git), and trigger `care_pipeline`.
+
+This is a single-machine development setup, not a production one (Airflow's own docs say `standalone` is for development only). `bash run_all.sh` runs the same steps in one command without Airflow.
 
 ## Limitations
 
