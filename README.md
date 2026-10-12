@@ -67,7 +67,7 @@ flowchart TD
 | Retries, a failure log and automatic tests for the loaders | Done |
 | AWS parts (DynamoDB, Lambda, S3; RDS optional) | Planned (runs locally until then). Bedrock is dropped: Groq is the language model. |
 | Notes assistant: per-patient FAISS search, cited answers, citation and number guards, Streamlit page | Done |
-| Orchestration: Airflow DAG for the local pipeline (6 tasks, 2 retries each) and a one-command `run_all.sh` | Done (Snowflake branch planned) |
+| Orchestration: Airflow DAG (10 tasks, 2 retries each, optional Snowflake branch) and a one-command `run_all.sh` | Done |
 
 ## What is AI here, honestly
 
@@ -126,7 +126,7 @@ Setup details for the first data load will be added.
 
 ## Orchestration (Airflow)
 
-The local pipeline also runs as an Airflow DAG (`dags/care_pipeline.py`). The tasks are: simulate vitals, load vitals, dbt run, dbt test, build the notes index, run the tests. Each task retries twice. It runs when I trigger it from the Airflow page. There is no schedule, because it runs on a laptop that is not on all day.
+The pipeline runs as an Airflow DAG (`dags/care_pipeline.py`) with 10 tasks: simulate vitals, load vitals, dbt run, dbt test, build the notes index, run the tests, and an optional Snowflake branch (load the raw tables, then dbt run and dbt test on Snowflake). The Snowflake branch runs only when the box `run_snowflake` is ticked on the Trigger form, so the DAG still works without the trial account. Each task retries twice. It runs when I trigger it from the Airflow page. There is no schedule, because it runs on a laptop that is not on all day.
 
 Airflow lives in its own virtual environment outside the project, so its packages cannot break the project's packages. To start it, in a second terminal, from the project folder:
 
