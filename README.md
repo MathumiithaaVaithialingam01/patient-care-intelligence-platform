@@ -15,7 +15,7 @@ Two loops in one project:
 
 ## Architecture
 
-Solid boxes are built. Dashed boxes are planned. The box labelled "Care agent" is the agent part. The "HUMAN IN THE LOOP" box is where a person decides. The "FDE improvement loop" box is the measure-fix-measure part.
+Solid boxes are built. Dashed boxes are planned (DynamoDB and S3). The "Care agent" box is the agent part. The "HUMAN IN THE LOOP" box is where a person decides. The "FDE improvement loop" box is the measure-fix-measure part. The "Notes assistant" box answers questions from one patient's discharge notes and shows a warning when its checks fail. The "Airflow DAG" box runs the pipeline steps in order.
 
 ```mermaid
 flowchart TD
@@ -36,6 +36,16 @@ flowchart TD
     D --> L["FDE improvement loop: measure override rate, find cause, fix, measure again"]
     L -.->|"better writer or rules"| W
 
+    subgraph NOTES["Notes assistant (retrieval + language model)"]
+        N1["Discharge notes"] --> N2["Embeddings + FAISS index (on the laptop)"]
+        N2 --> N3["Search one patient's notes"]
+        N3 --> N4["Language model answers with citations"]
+        N4 --> N5{"Guards: real citations, numbers found in the notes"}
+        N5 -->|"pass"| N6["Cited answer + source notes for a person"]
+        N5 -->|"fail"| N7["Warning: not verified"]
+    end
+    PG --> N1
+
     PG --> DBT["dbt star schema + 16 tests (runs on Postgres and Snowflake)"]
     PG -->|"load script with retries"| SF[("Snowflake")]
     SF --> DBT
@@ -43,11 +53,15 @@ flowchart TD
     DDB -.-> S3[("S3")]
     S3 -.-> SF
 
+    AF["Airflow DAG: 10 tasks, 2 retries each, optional Snowflake branch"]
+    AF -.->|"runs: vitals load, dbt, Snowflake load, notes index, tests"| PG
+
     classDef planned stroke-dasharray: 5 5
     classDef human stroke-width: 4px
     class DDB,S3 planned
     class H human
 ```
+
 
 ## What is built
 
