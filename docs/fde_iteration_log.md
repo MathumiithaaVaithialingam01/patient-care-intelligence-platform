@@ -80,3 +80,44 @@ Same question, "Summarize the last 3 visits", on 10 patients picked at random wi
 | Second run | Guard passed 10 of 10. 11 tests pass. | Record the limits. |
 
 Limits found: one answer left out an active condition the notes listed ("Shock"), and one used a discharge date next to the word "admission". The comparison was not done by an independent person, and 10 patients on one run is a small sample, so this is not a measured error rate.
+
+## Care-plan drafts: sixth round, v6 (13 Oct 2026)
+
+Same loop, same 20 episodes as v4 and v5, so the comparison is fair. The aim was to remove the problems the v5 review round showed.
+
+Baseline before the fix (v5, 20 drafts): 4 had a condition word the note never used (for example "recurrence"), 2 wrote a time limit in words.
+
+| Step | What I changed | Result |
+|---|---|---|
+| Try 1 | Told the model not to use a list of banned words. | Worse. The listed words ("worsen", "one day", "two days") appeared more. Naming a word in the prompt primed the model. |
+| Try 2 | Removed the example words. Wrote positive rules: the only time limit is "within 7 days"; name conditions as the note lists them; take the admission reason only from the "Reason for admission" line. Added a code guard that blocks watch-words and time phrases not in the note. | The guard blocked 7 of 20 drafts on the first pass (13 of 20 saved). |
+| Try 3 | Added retry with feedback: a blocked draft is sent back with the reason it was rejected, up to 3 tries. | 20 of 20 saved. 0 "None", 0 time words, 0 invented condition words. |
+| Check | Compared every watch-word in the 20 drafts with its note. | One miss: "progresses" got past the guard because my stem was "progressi". Fixed the stem to "progress", regenerated that draft, checked again: 20 drafts, 0 bad words. |
+
+Person review (v6, 20 drafts): 9 approved, 2 edited, 9 rejected, so 55% overridden. v5 was 60% (8 approved, 2 edited, 10 rejected). That is one draft of difference, so I do not claim an improvement in the headline number.
+
+What changed is the kind of failure. All 9 v6 rejects are unsupported_claim. All 10 v5 rejects were wrong_priority. The invented words and time limits are gone. What is left is invented care steps that the note never mentions: a colonoscopy, a repeat echocardiogram, a blood count check, a laboratory panel, a pharmacy check, a wound check, a home health visit, medication reconciliation.
+
+What this showed:
+- A prompt rule is a request. A code check is a guarantee. The words and time limits were fixed by the code guard, not by the prompt.
+- Naming banned words in a prompt makes them more likely. Say the rule in positive words.
+- Retry with feedback raised how many drafts passed the guard from 13 of 20 to 20 of 20.
+- The guard checks words, not meaning. It cannot see an invented test or treatment. Same limit as the notes assistant (limitation 18).
+- When a note has few facts, the model fills the gap with a standard plan for the condition. Two heart failure drafts came out almost word for word the same.
+- Two drafts said "reason for admission not recorded" when the note did record it. The model mixed up "Reason for admission" with "Diagnoses recorded this stay: none recorded". The v6 rule may have been over-applied.
+- Several drafts explained the risk with the conditions and ignored the model's top reasons, or said "the high risk score" as if it were a reason.
+
+Side findings, not about the drafts:
+- The review page shows "days_since_last_discharge = None", which is confusing. It should say there was no earlier inpatient stay.
+- The notes generator joins one entry wrongly: "Severe anxiety (panic) (finding; Sprain of ankle".
+- To verify: in one episode (8530af29) the note says the last earlier discharge was 1 day before, while the model feature says 12 days. Not yet checked.
+
+Limits:
+- I am the reviewer, and I am not a clinician.
+- This round, an AI assistant suggested a decision for each draft and I made the final choice, so the reject reasons are not an independent measure. The change in reason between v5 and v6 is a lead, not proof.
+- Six of the 20 cases were used while tuning the prompt, so they are not a fair test. 14 were not tuned.
+- 20 drafts is a small sample, and model output varies from run to run.
+
+Where I stop, and what v7 would be:
+- I stop at v6. The remaining failures need a clinician's judgement about what care is reasonable, and each further round gives smaller gains.
+- v7 (planned, not built): a code check for named tests and services that are not in the note (echocardiogram, colonoscopy, blood count, pharmacy and so on); a check that "not recorded" matches the real "Reason for admission" line; shorter drafts when the note has few facts; an independent reviewer.

@@ -5,7 +5,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Care plan review", layout="wide")
 
-VERSION = "v5"
+VERSION = "v6"
 REASONS = ["unsupported_claim", "wrong_priority", "too_generic",
            "missing_context", "other"]
 
