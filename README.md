@@ -72,7 +72,7 @@ flowchart TD
 | Risk model with point-in-time features, patient-grouped validation, SHAP reasons | Done |
 | Risk bands (actual readmission rate: low 4.7%, medium 46.3%, high 58.3%) | Done |
 | Review page in Streamlit (approve / edit / reject with a reason) | Done |
-| Review loop, rounds v1 to v5, with override rate per round | Done |
+| Review loop, rounds v1 to v6, with override rate per round | Done |
 | Care agent in LangGraph: load, risk gate, draft, pause for a person, save | Done (first version) |
 | Care agent page in Streamlit (approve / edit / reject on the page) | Done |
 | Vitals simulator (random readings, to test the pipeline) | Done |
@@ -87,7 +87,7 @@ flowchart TD
 
 - **Risk model:** classic machine learning (XGBoost), not generative AI.
 - **Drafts v1 to v4:** written by a template.
-- **Drafts v5:** written by a language model (gpt-oss-20b on Groq), with a guard that blocks numbers not found in the note.
+- **Drafts v5 and v6:** written by a language model (gpt-oss-20b on Groq). v5 has a guard that blocks numbers not found in the note. v6 adds a guard for condition and time words that are not in the note, and retries a blocked draft with the reason it was rejected.
 - **Agent:** a LangGraph workflow with a real pause for a human.
 - **Notes assistant:** a language model (gpt-oss-20b on Groq) writes answers from one patient's discharge notes. The search that picks the notes is FAISS with a small embedding model: it finds similar text and writes nothing. The checks on the answer (real citations, numbers found in the notes) are plain code with tests, not AI.  Snowflake's built-in search (Cortex) is not available on a trial account, so the search runs on the laptop with FAISS instead.
 
@@ -100,6 +100,9 @@ flowchart TD
 | v3 | template | 90% |
 | v4 | template, text fixed | 60% |
 | v5 | language model | 60% |
+| v6 | language model, word guard and retry | 55% |
+
+v6 removed the invented condition words and time limits. The headline rate barely moved (60% to 55%), because what is left is invented care steps, such as a test the note never mentions. The full rounds, causes and fixes are in `docs/fde_iteration_log.md`.
 
 v1 and v2 were simulated reviewers, so they only show that the pipeline works. The rounds are not independent evidence: the author set one of the reject rules. A fresh test with an independent reviewer is still needed.
 
@@ -118,7 +121,7 @@ The same models and the same 16 tests run on local Postgres and on Snowflake. db
 
 ```
 source env.sh                          # database and Snowflake settings (not in Git)
-read -s GROQ_API_KEY; export GROQ_API_KEY   # for v5 drafts and the notes assistant; type the key at the hidden prompt
+read -s GROQ_API_KEY; export GROQ_API_KEY   # for v5 and v6 drafts and the notes assistant; type the key at the hidden prompt
 python data_gen/simulate_vitals.py     # makes the random vitals file
 python data_gen/load_vitals.py         # loads it into Postgres (retries, row check)
 dbt run                                # builds the star schema on Postgres
