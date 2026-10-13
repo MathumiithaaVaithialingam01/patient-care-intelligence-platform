@@ -5,7 +5,8 @@ __pycache__/
 data/
 *.csv
 !seeds/*.csv
-.DS_Storedata/vitals/
+.DS_Store
+data/vitals/
 .DS_Store
 env.sh
 claude/
@@ -15,3 +16,6 @@ dbt_dw/dbt_packages/
 logs/
 dbt_dw/.user.yml
 notes_assistant/index/
+*.p8
+*.key
+airflow_home/
