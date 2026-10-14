@@ -19,3 +19,5 @@ notes_assistant/index/
 *.p8
 *.key
 airflow_home/
+aws_demo/latest_export.jsonl
+aws_demo/bucket_name.txt
