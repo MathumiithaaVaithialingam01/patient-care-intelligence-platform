@@ -1,10 +1,10 @@
 # Patient Care Intelligence Platform
 
-A patient care workflow on **synthetic data** (Synthea). It brings visit records and simulated wearable vitals into a star schema, scores 30-day readmission risk, drafts a care plan that points to its source note, and pauses for a person to approve, edit or reject it. Every decision is recorded and measured, so the drafts can be improved round after round.
+A readmission risk model feeds an AI that drafts care plans. A person approves, edits or rejects each draft and says why, and I measured how the drafts improved over four review rounds on the same 20 cases. It runs on **synthetic data** (Synthea): visit records and simulated wearable vitals flow into a star schema, and every decision is recorded and measured.
 
 > Synthetic data only. Not for clinical use.
 
-**Status: work in progress (about 85%).** See "What is built" below.
+**Status: nearly complete (about 95%).** See "What is built" below.
 
 ## The idea
 
@@ -15,7 +15,7 @@ Two loops in one project:
 
 ## Architecture
 
-Solid boxes are built. Dashed boxes are planned (DynamoDB and S3). The "Care agent" box is the agent part. The "HUMAN IN THE LOOP" box is where a person decides. The "FDE improvement loop" box is the measure-fix-measure part. The "Notes assistant" box answers questions from one patient's discharge notes and shows a warning when its checks fail. The "Airflow DAG" box runs the pipeline steps in order.
+All boxes are built. The AWS parts (DynamoDB, Lambda, S3) are a small demo that is removed after use. The "Care agent" box is the agent part. The "HUMAN IN THE LOOP" box is where a person decides. The "FDE improvement loop" box is the measure-fix-measure part. The "Notes assistant" box answers questions from one patient's discharge notes and shows a warning when its checks fail. The "Airflow DAG" box runs the pipeline steps in order.
 
 ```mermaid
 flowchart TD
@@ -49,16 +49,16 @@ flowchart TD
     PG --> DBT["dbt star schema + 16 tests (runs on Postgres and Snowflake)"]
     PG -->|"load script with retries"| SF[("Snowflake")]
     SF --> DBT
-    S2 -.-> DDB[("DynamoDB")]
-    DDB -.-> S3[("S3")]
-    S3 -.-> SF
+    S2 --> DDB[("DynamoDB")]
+    DDB --> LAM["Lambda export"]
+    LAM --> S3[("S3")]
+    S3 --> SF
 
     AF["Airflow DAG: 10 tasks, 2 retries each, optional Snowflake branch"]
     AF -.->|"runs: vitals load, dbt, Snowflake load, notes index, tests"| PG
 
-    classDef planned stroke-dasharray: 5 5
+    
     classDef human stroke-width: 4px
-    class DDB,S3 planned
     class H human
 ```
 
@@ -79,7 +79,7 @@ flowchart TD
 | Star schema in dbt on local Postgres, with 16 passing tests | Done |
 | Snowflake: raw tables loaded, same star schema built there, same 16 tests pass | Done |
 | Retries, a failure log and automatic tests for the loaders | Done |
-| AWS parts (DynamoDB, Lambda, S3; RDS optional) | Planned (runs locally until then). Bedrock is dropped: Groq is the language model. |
+| AWS demo (DynamoDB, Lambda, S3) | Built and tested once (13 Oct 2026). 2,000 simulated vitals readings went from a DynamoDB table through a Lambda export to a file in S3 and into Snowflake, with matching counts (2,000) at every step. It is a small demo run by hand, not a live stream, and the cloud resources are removed after the demo. RDS is optional and not built. Bedrock is dropped: Groq is the language model. |
 | Notes assistant: per-patient FAISS search, cited answers, citation and number guards, Streamlit page | Done |
 | Orchestration: Airflow DAG (10 tasks, 2 retries each, optional Snowflake branch) and a one-command `run_all.sh` | Done |
 
