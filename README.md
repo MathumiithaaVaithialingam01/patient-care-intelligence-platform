@@ -6,12 +6,16 @@ A readmission risk model feeds an AI that drafts care plans. A person approves, 
 
 **Status: nearly complete (about 95%).** See "What is built" below.
 
+Details: [how the drafts improved, round by round](docs/fde_iteration_log.md) · [23 known limitations](docs/limitations.md)
+
 ## The idea
 
 Two loops in one project:
 
 - **Human in the loop:** a person approves, edits or rejects each draft and says why.
 - **Improvement loop:** measure how often drafts get changed, find the cause, fix it, measure again.
+
+![Results across four review rounds on the same 20 cases](docs/results_chart.png)
 
 ## Architecture
 
