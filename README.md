@@ -4,7 +4,7 @@ A readmission risk model feeds an AI that drafts care plans. A person approves, 
 
 > Synthetic data only. Not for clinical use.
 
-**Status: nearly complete (about 95%).** See "What is built" below.
+**Status: complete.** See "What is built" below.
 
 Details: [how the drafts improved, round by round](docs/fde_iteration_log.md) · [23 known limitations](docs/limitations.md)
 
