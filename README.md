@@ -151,6 +151,8 @@ python agent/care_agent.py <episode id start>    # agent in the terminal
 
 Failures from the loaders are written to `logs/failures.log` (not in Git). Snowflake login uses a key file kept outside the project folder; its path is set in `env.sh`.
 
+On a fresh database, run `psql -p 5433 -d patientcare_test -f sql/add_call_log.sql` once to create the call-log table and the corrected-text column.
+
 Setup details for the first data load will be added.
 
 ## Orchestration (Airflow)
