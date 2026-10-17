@@ -99,17 +99,35 @@ if "graph" not in st.session_state:
     st.session_state["graph"] = build_graph()
 graph = st.session_state["graph"]
 
+st.markdown(
+    """
+    <style>
+    .block-container {padding-top: 2rem; max-width: 1200px;}
+    h1 {font-weight: 700; letter-spacing: -0.5px;}
+    h4 {margin-top: 0.5rem;}
+    div[data-testid="stMetricValue"] {font-size: 1.6rem;}
+    div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 12px;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("Care Agent")
-st.caption("The agent loads the episode, applies the risk gate, drafts a plan with a "
-           "language model, then pauses for you. Nothing is saved until you decide.")
+st.caption("Synthetic data, not for clinical use. The agent loads an episode, applies the "
+           "risk gate, drafts a care plan with a language model, then pauses for you. "
+           "Nothing is saved until you decide.")
 
-reviewer = st.text_input("Reviewer name", value="reviewer_you")
-if st.session_state.pop("clear_prefix", False):
-    st.session_state["prefix_box"] = ""
-prefix = st.text_input("Episode id starts with", key="prefix_box",
-                       placeholder="for example e6c65e2e")
+with st.container(border=True):
+    a, b, c = st.columns([2, 2, 1])
+    reviewer = a.text_input("Reviewer name", value="reviewer_you")
+    if st.session_state.pop("clear_prefix", False):
+        st.session_state["prefix_box"] = ""
+    prefix = b.text_input("Episode id starts with", key="prefix_box",
+                          placeholder="for example e6c65e2e")
+    c.markdown("<div style='height:1.8rem'></div>", unsafe_allow_html=True)
+    run_clicked = c.button("Run agent", type="primary", use_container_width=True)
 
-if st.button("Run agent"):
+if run_clicked:
     if not prefix.strip():
         st.error("Please type the first letters of an episode id.")
     else:

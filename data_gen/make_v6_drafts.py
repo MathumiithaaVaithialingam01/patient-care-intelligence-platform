@@ -8,6 +8,7 @@ Usage:
   python data_gen/make_v5_drafts.py                          # write all drafts
 """
 import json
+import os
 import re
 import sys
 import time
@@ -15,10 +16,10 @@ import unicodedata
 
 import psycopg2
 
-from llm_client import ask_model
+from llm_client import ask_model, MODEL
 from make_v4_drafts import SQL, raising_reasons
 
-VERSION = "v6"
+VERSION = os.environ.get("DRAFT_VERSION", "v6")
 
 SYSTEM = (
     "You write a short draft care plan for a care coordinator after a hospital stay. "
@@ -71,7 +72,7 @@ def unsupported_words(text, note_text):
 
 
 
-def build_plan(band, score, reasons, note_id, note_text):
+def build_plan(band, score, reasons, note_id, note_text, calls=None):
     why = "; ".join(r.split(" = ")[0] for r in raising_reasons(reasons)) or "none clear"
     user = (f"Risk band: {band}. Score: {float(score):.2f} (a ranking, not a probability).\n"
             f"Reasons that raise risk (from the model): {why}\n\n"
@@ -79,10 +80,14 @@ def build_plan(band, score, reasons, note_id, note_text):
     extra = ""
     for attempt in range(3):
         text = ask_model(SYSTEM, user + extra)
+        raw = text
         text = "".join(" " if unicodedata.category(c) == "Cf" else c for c in text)
         text = text.replace("\u2011", "-").replace("\u2010", "-").replace("**", "")
         text = re.sub(r"\s+", " ", text).strip()
         bad = unsupported_numbers(text, note_text) + unsupported_words(text, note_text)
+        if calls is not None:
+            calls.append({"attempt": attempt + 1, "user": user + extra, "raw": raw,
+                          "final": text, "flags": bad, "passed": not bad})
         if not bad:
             break
         extra = (f"\n\nYour last draft was rejected because it contained {bad}, which "
@@ -94,11 +99,26 @@ def build_plan(band, score, reasons, note_id, note_text):
             f"{text} Source: discharge note {note_id}.")
 
 
+def save_calls(cur, enc_id, calls):
+    """Save every model call made for one episode: prompt, raw answer, guard result."""
+    for c in calls:
+        cur.execute("""INSERT INTO llm_calls
+                       (index_encounter_id, draft_version, attempt, model,
+                        system_prompt, user_prompt, raw_response, final_text,
+                        guard_flags, passed)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                    (enc_id, VERSION, c["attempt"], MODEL, SYSTEM, c["user"],
+                     c["raw"], c["final"], json.dumps(c["flags"]), c["passed"]))
+
+
 def main():
     args = sys.argv[1:]
     dry = bool(args) and args[0] == "dry"
     only_reviewed = bool(args) and args[0] == "reviewed"
-    prefixes = args[1:] if dry else []
+    only_ids = bool(args) and args[0] == "ids"
+    if only_ids and VERSION == "v6":
+        sys.exit("Set DRAFT_VERSION first, for example: DRAFT_VERSION=v6_new")
+    prefixes = args[1:] if (dry or only_ids) else []
 
     conn = psycopg2.connect()
     cur = conn.cursor()
@@ -113,6 +133,8 @@ def main():
                     "WHERE draft_version = 'v4'")
         keep = {r[0] for r in cur.fetchall()}
         rows = [r for r in rows if r[0] in keep]
+    if only_ids:
+        rows = [r for r in rows if any(str(r[0]).startswith(p) for p in prefixes)]
     if dry:
         if prefixes:
             rows = [r for r in rows if any(str(r[0]).startswith(p) for p in prefixes)]
@@ -123,11 +145,15 @@ def main():
     for enc_id, pat_id, score, band, reasons, note_id, note_text in rows:
         if not dry and enc_id in done:
             continue
+        calls = []
         try:
-            plan = build_plan(band, score, reasons, note_id, note_text)
+            plan = build_plan(band, score, reasons, note_id, note_text, calls)
         except Exception as e:
             failed += 1
             print(f"FAILED {str(enc_id)[:8]}: {e}")
+            if not dry:
+                save_calls(cur, enc_id, calls)
+                conn.commit()
             continue
         if dry:
             print(f"--- {str(enc_id)[:8]} ({band}, score {float(score):.2f})\n{plan}\n")
@@ -139,8 +165,10 @@ def main():
                        ON CONFLICT DO NOTHING""",
                     (enc_id, VERSION, pat_id, score, band, plan,
                      json.dumps([{"note_id": note_id}])))
+        inserted = cur.rowcount
+        save_calls(cur, enc_id, calls)
         conn.commit()
-        added += cur.rowcount
+        added += inserted
         if added % 5 == 0:
             print(f"  ...{added} saved")
         time.sleep(12)

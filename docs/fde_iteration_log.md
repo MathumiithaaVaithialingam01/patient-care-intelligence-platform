@@ -121,3 +121,38 @@ Limits:
 Where I stop, and what v7 would be:
 - I stop at v6. The remaining failures need a clinician's judgement about what care is reasonable, and each further round gives smaller gains.
 - v7 (planned, not built): a code check for named tests and services that are not in the note (echocardiogram, colonoscopy, blood count, pharmacy and so on); a check that "not recorded" matches the real "Reason for admission" line; shorter drafts when the note has few facts; an independent reviewer.
+
+## Check on 20 new cases (16 Oct 2026)
+
+After v6, I ran the final version once, with no changes to the prompt or the code, on 20 episodes it had not been tuned on. The aim was to see whether the fixes held on new cases.
+
+How the 20 were picked (`data_gen/pick_new_cases.py`): at random with a fixed seed, from the 147 episodes that pass the risk gate and were not in the first 20 (139 were left). Same mix of risk bands as v6 (9 high, 11 medium), at most 3 episodes per patient. All 311 episodes come from only 19 patients, and the first 20 already covered them, so these are new episodes of the same patients, not new patients. They come from 9 of the 19.
+
+| Step | Result |
+|---|---|
+| Drafts written | 20 of 20 saved, 0 failed. |
+| Code check | Blocked the first draft in 7 of 20 (13 passed first time). The retry with feedback fixed all 7. None needed a third try. |
+| Person review | 5 approved, 3 edited, 12 rejected, so 75% overridden. The first 20 were 55%. |
+
+What the review showed:
+- All 12 rejects were the same kind of mistake as in v6: tests, treatments or services the note never mentions (chest imaging, iron studies, physical therapy, oxygen needs, a home health assessment, contraception, diabetes education). One reject also said the reason for admission was "not recorded" when the note recorded it.
+- The 3 edits were small: a stay-length remark ("short stay"), "advanced age" where the note gives no age description, and "being evaluated" for a condition the note only lists as suspected.
+- The code check did its job. It stopped a wrong word or number in 7 first drafts. But it does not look for tests or treatments, so it could not stop the 12.
+
+What this showed:
+- The failure the check does not cover is still the main one (12 of 20 here, 9 of 20 in v6). It is the same problem, not a new one, and v7 above is still the right next step.
+- I cannot say that 75% against 55% is a real difference. It is 20 cases, from the same patients, and a stricter or looser reading of one rule could move it. What I can say is that most drafts still needed a change.
+- A result on cases the prompt was not tuned on is more honest than the first 20, which were used while tuning.
+
+Built for this check:
+- `llm_calls` table: every model call is saved with its prompt, raw answer, check flags and whether it passed.
+- The review page now saves the corrected text of an edited draft, not only a summary.
+- Results page (`app/eval_page.py`): override rate by round, reject reasons, what the code check caught.
+- Dataset export (`data_gen/export_dataset.py`): one line per reviewed draft with prompt, draft, decision and corrected text. It wrote 20 lines for this set (5 approved, 3 edited, 12 rejected). It is too small, and reviewed by one non-clinician, to train a model on.
+
+Limits:
+- Same reviewer process as the first rounds: I am not a clinician, an AI assistant suggested each decision, and I confirmed them without changing any.
+- New episodes of the same patients, so chronic conditions repeat.
+- 20 drafts is a small sample, and model output varies from run to run.
+
+I did not change the prompt or the code after seeing this result, and I am not building another version. The next step is the v7 check above, with an independent reviewer.

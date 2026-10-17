@@ -1,3 +1,5 @@
+import os
+import re
 import time
 
 import psycopg2
@@ -5,9 +7,16 @@ import streamlit as st
 
 st.set_page_config(page_title="Care plan review", layout="wide")
 
-VERSION = "v6"
+VERSION = os.environ.get("DRAFT_VERSION", "v6")
 REASONS = ["unsupported_claim", "wrong_priority", "too_generic",
            "missing_context", "other"]
+
+st.markdown("""<style>
+.block-container {padding-top: 2rem; max-width: 1200px;}
+h1 {font-weight: 700; letter-spacing: -0.5px;}
+div[data-testid="stMetricValue"] {font-size: 1.6rem;}
+div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 12px;}
+</style>""", unsafe_allow_html=True)
 
 
 def run(sql, params=(), fetch=False):
@@ -21,8 +30,16 @@ def run(sql, params=(), fetch=False):
     return result
 
 
-st.title("Care plan review queue (synthetic data)")
-reviewer = st.text_input("Reviewer name", value="reviewer_you")
+def clean_plan(text):
+    """Hide the draft tag on screen. The stored text is not changed."""
+    return re.sub(r"^\[SIMULATED DRAFT[^\]]*\]\s*", "", text).strip()
+
+
+def clean_note(text):
+    return text.replace(" (simulated)", "")
+
+
+st.title("Care plan review")
 
 counts = run("""
     SELECT count(*) FILTER (WHERE r.decision_id IS NULL), count(r.decision_id)
@@ -31,10 +48,13 @@ counts = run("""
     WHERE d.draft_version = %s
 """, (VERSION,), fetch=True)
 waiting, done = counts[0]
-c1, c2, c3 = st.columns(3)
-c1.metric("Draft version", VERSION)
-c2.metric("Waiting", waiting)
-c3.metric("Reviewed", done)
+
+with st.container(border=True):
+    a, b, c, d = st.columns([2, 1, 1, 1])
+    reviewer = a.text_input("Reviewer name", value="reviewer_you")
+    b.metric("Round", VERSION)
+    c.metric("Waiting", waiting)
+    d.metric("Reviewed", done)
 
 rows = run("""
     SELECT d.index_encounter_id, d.risk_band, d.risk_score, d.plan_text,
@@ -57,55 +77,71 @@ if not rows:
     st.stop()
 
 enc_id, band, score, plan, reasons, note = rows[0]
+shown = clean_plan(plan)
 
 # start a stopwatch when a new draft appears
 if st.session_state.get("shown_for") != enc_id:
     st.session_state["shown_for"] = enc_id
     st.session_state["shown_at"] = time.time()
 
-st.divider()
-st.subheader(f"Episode {enc_id[:8]}  |  {band} risk  |  score {float(score):.2f}")
+colour = {"high": ":red", "medium": ":orange"}.get(band, ":green")
+st.markdown(f"### Episode {enc_id[:8]}  ·  {colour}[{band.title()} risk]"
+            f"  ·  score {float(score):.2f}")
 
 left, right = st.columns([3, 2])
 
 with left:
-    st.write("Draft care plan:")
-    st.info(plan)
-    st.write("Why the model scored it this way:")
-    for r in reasons:
-        st.write(f"- {r['feature']} = {r['value']} ({r['effect']})")
+    with st.container(border=True):
+        st.markdown("**Draft care plan**")
+        body, _, source = shown.partition(" Source:")
+        for sentence in re.split(r"(?<=[.])\s+", body):
+            st.write(sentence)
+        if source:
+            st.caption("Source:" + source)
+    with st.container(border=True):
+        st.markdown("**Why the model scored it this way**")
+        for r in reasons:
+            tone = ":red" if "raises" in str(r["effect"]) else ":green"
+            st.markdown(f"- {r['feature']} = {r['value']}  {tone}[{r['effect']}]")
 
 with right:
-    st.write("Discharge note the draft is based on:")
     with st.container(border=True):
-        st.text(note)
+        st.markdown("**Discharge note**")
+        st.markdown("  \n".join(clean_note(note).splitlines()))
 
-st.divider()
-st.markdown("#### Your decision")
-action = st.radio("Decision", ["approve", "edit", "reject"], horizontal=True,
-                  key=f"action_{enc_id}", label_visibility="collapsed")
-reason = None
-edit_text = ""
-if action == "reject":
-    reason = st.selectbox("Reason for rejecting", REASONS, key=f"reason_{enc_id}")
-if action == "edit":
-    edit_text = st.text_area("What did you change?", key=f"edit_{enc_id}")
-submitted = st.button("Save decision", key=f"save_{enc_id}")
+with st.container(border=True):
+    st.markdown("**Your decision**")
+    action = st.radio("Decision", ["approve", "edit", "reject"], horizontal=True,
+                      key=f"action_{enc_id}", label_visibility="collapsed")
+    reason = None
+    edit_text = ""
+    final_text = shown
+    if action == "reject":
+        reason = st.selectbox("Reason for rejecting", REASONS, key=f"reason_{enc_id}")
+    if action == "edit":
+        final_text = st.text_area("Corrected draft (edit the text below)", value=shown,
+                                  height=200, key=f"final_{enc_id}")
+        edit_text = st.text_area("In one line, what did you change and why?",
+                                 key=f"edit_{enc_id}")
+    submitted = st.button("Save decision", type="primary", key=f"save_{enc_id}")
 
 if submitted:
     if not reviewer.strip():
         st.error("Please type a reviewer name.")
     elif action == "edit" and not edit_text.strip():
         st.error("Please say what you changed.")
+    elif action == "edit" and final_text.strip() == shown.strip():
+        st.error("The draft text is unchanged. Edit it above, or choose approve.")
     else:
         seconds = int(time.time() - st.session_state["shown_at"])
         run("""INSERT INTO review_decisions
                (index_encounter_id, draft_version, action, reject_reason,
-                edit_summary, reviewer, seconds_to_decide)
-               VALUES (%s, %s, %s, %s, %s, %s, %s)
+                edit_summary, reviewer, seconds_to_decide, final_plan_text)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT DO NOTHING""",
             (enc_id, VERSION, action,
              reason if action == "reject" else None,
              edit_text.strip() if action == "edit" else None,
-             reviewer.strip(), seconds))
+             reviewer.strip(), seconds,
+             None if action == "reject" else final_text.strip()))
         st.rerun()

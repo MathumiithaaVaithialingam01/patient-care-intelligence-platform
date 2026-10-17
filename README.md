@@ -1,12 +1,12 @@
 # Patient Care Intelligence Platform
 
-A readmission risk model feeds an AI that drafts care plans. A person approves, edits or rejects each draft and says why, and I measured how the drafts improved over four review rounds on the same 20 cases. It runs on **synthetic data** (Synthea): visit records and simulated wearable vitals flow into a star schema, and every decision is recorded and measured.
+A readmission risk model feeds an AI that drafts care plans. A person approves, edits or rejects each draft and says why, and I measured how the drafts improved over four review rounds on the same 20 cases, then checked the final version on 20 new cases. It runs on **synthetic data** (Synthea): visit records and simulated wearable vitals flow into a star schema, and every decision is recorded and measured.
 
 > Synthetic data only. Not for clinical use.
 
 **Status: complete.** See "What is built" below.
 
-Details: [how the drafts improved, round by round](docs/fde_iteration_log.md) · [23 known limitations](docs/limitations.md)
+Details: [how the drafts improved, round by round](docs/fde_iteration_log.md) · [24 known limitations](docs/limitations.md)
 
 ## The idea
 
@@ -15,7 +15,9 @@ Two loops in one project:
 - **Human in the loop:** a person approves, edits or rejects each draft and says why.
 - **Improvement loop:** measure how often drafts get changed, find the cause, fix it, measure again.
 
-![Results across four review rounds on the same 20 cases](docs/results_chart.png)
+![Share of drafts a person had to change, by review round, and on 20 new cases](docs/results_chart.png)
+
+On 20 new cases the result was weaker: 15 of 20 drafts needed a change (75%, against 55% on the first 20). Almost all were the same mistake, tests, treatments or services the note never mentions. The code check I built does not look for these, so that is the next fix. Details: [limitations, item 24](docs/limitations.md).
 
 ## Architecture
 
@@ -75,8 +77,11 @@ flowchart TD
 | Readmission label checked and corrected (transfers merged into one stay: 30.9% to 25.1%) | Done |
 | Risk model with point-in-time features, patient-grouped validation, SHAP reasons | Done |
 | Risk bands (actual readmission rate: low 4.7%, medium 46.3%, high 58.3%) | Done |
-| Review page in Streamlit (approve / edit / reject with a reason) | Done |
+| Review page in Streamlit (approve / edit / reject with a reason, and the corrected text) | Done |
 | Review loop, rounds v1 to v6, with override rate per round | Done |
+| Call log: every language-model call saved with its prompt, answer and check result | Done |
+| Results page in Streamlit (override rate by round, reject reasons, what the code check caught) | Done |
+| Export of reviewed drafts as a JSONL file (prompt, draft, decision, corrected text) | Done |
 | Care agent in LangGraph: load, risk gate, draft, pause for a person, save | Done (first version) |
 | Care agent page in Streamlit (approve / edit / reject on the page) | Done |
 | Vitals simulator (random readings, to test the pipeline) | Done |
@@ -105,6 +110,7 @@ flowchart TD
 | v4 | template, text fixed | 60% |
 | v5 | language model | 60% |
 | v6 | language model, word guard and retry | 55% |
+| v6, 20 new cases | language model, word guard and retry (unchanged) | 75% |
 
 v6 removed the invented condition words and time limits. The headline rate barely moved (60% to 55%), because what is left is invented care steps, such as a test the note never mentions. The full rounds, causes and fixes are in `docs/fde_iteration_log.md`.
 
@@ -134,6 +140,8 @@ python data_gen/load_to_snowflake.py   # copies raw tables to Snowflake (key fil
 dbt run --target snowflake             # builds the star schema on Snowflake
 dbt test --target snowflake            # runs the 16 checks on Snowflake
 python notes_assistant/build_index.py  # builds the FAISS search index from the notes (needed for the notes tests and page)
+python -m streamlit run app/eval_page.py         # results page
+python data_gen/export_dataset.py                # writes exports/review_dataset.jsonl
 python -m pytest tests -v              # tests for the retry and failure log, and the notes assistant
 python -m streamlit run app/review_queue.py      # review page
 python -m streamlit run app/agent_page.py        # agent page with a human pause
@@ -175,3 +183,4 @@ The full list is in `docs/limitations.md`. The main ones:
 - The risk gate is a workload control, not a safety filter.
 - Snowflake is a personal trial setup (high-privilege role, key file on the laptop), not how a company would run it.
 - This is a portfolio project, not a medical product.
+- On 20 new episodes (of the same patients) the final version scored worse: 75% edited or rejected, against 55% on the first 20.
