@@ -88,7 +88,7 @@ flowchart TD
 | Star schema in dbt on local Postgres, with 16 passing tests | Done |
 | Snowflake: raw tables loaded, same star schema built there, same 16 tests pass | Done |
 | Retries, a failure log and automatic tests for the loaders | Done |
-| AWS demo (DynamoDB, Lambda, S3) | Built and tested once (14 Oct 2026). 2,000 simulated vitals readings went from a DynamoDB table through a Lambda export to a file in S3 and into Snowflake, with matching counts (2,000) at every step. It is a small demo run by hand, not a live stream, and the cloud resources are removed after the demo. RDS is optional and not built. Bedrock is dropped: Groq is the language model. |
+| AWS demo (DynamoDB, Lambda, S3) | Built and tested once. 2,000 simulated vitals readings went from a DynamoDB table through a Lambda export to a file in S3 and into Snowflake, with matching counts (2,000) at every step. It is a small demo run by hand, not a live stream, and the cloud resources are removed after the demo. RDS is optional and not built. Bedrock is dropped: Groq is the language model. |
 | Notes assistant: per-patient FAISS search, cited answers, citation and number guards, Streamlit page | Done |
 | Orchestration: Airflow DAG (10 tasks, 2 retries each, optional Snowflake branch) and a one-command `run_all.sh` | Done |
 
